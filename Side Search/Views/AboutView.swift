@@ -38,7 +38,20 @@ struct AboutView: View {
                         destination: URL(string: "https://github.com/Cizzuk/Side-Search")!,
                         label: {
                             Label("Source", systemImage: "ladybug")
-                        })
+                        }
+                    )
+                    .contextMenu {
+                        Link(
+                            destination: URL(string: "https://github.com/Cizzuk/Side-Search")!,
+                            label: {
+                                Text("GitHub")
+                            })
+                        Link(
+                            destination: URL(string: "https://forgejo.cizzuk.net/Cizzuk/Side-Search")!,
+                            label: {
+                                Text("Forgejo")
+                            })
+                    }
                     Link(
                         destination: URL(string: "https://i.cizzuk.net/privacy/")!,
                         label: {
