@@ -64,7 +64,7 @@ struct GeminiAPIAssistantSettingsView: View {
             // Tools Section
             Section {
                 Toggle("Enable Web Search", isOn: $assistantModel.webSearch)
-                    .tint(.accent)
+                    .tint(.dropblue)
             } header: {
                 Text("Tools")
             }

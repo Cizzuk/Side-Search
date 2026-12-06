@@ -92,7 +92,7 @@ struct ClaudeAPIAssistantSettingsView: View {
                     }
                 }
                 Toggle("Allow Code Execution", isOn: $assistantModel.allowCodeExecution)
-                    .tint(.accent)
+                    .tint(.dropblue)
             } header: {
                 Text("Tools")
             }

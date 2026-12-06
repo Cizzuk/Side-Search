@@ -37,13 +37,13 @@ extension MainView {
                 }
 
                 Toggle("Manually Confirm", isOn: $userSettings.manuallyConfirmSpeech)
-                    .tint(.accent)
+                    .tint(.dropblue)
 
                 Toggle("Start with Mic Muted", isOn: $userSettings.startWithMicMuted)
-                    .tint(.accent)
+                    .tint(.dropblue)
 
                 Toggle("Use Bluetooth Microphones", isOn: $userSettings.allowBluetoothMic)
-                    .tint(.accent)
+                    .tint(.dropblue)
             } header: {
                 Text("Speech Settings")
             }
@@ -66,11 +66,11 @@ extension MainView {
             if userSettings.currentAssistant.DescriptionProviderType.backgroundSupports {
                 Section {
                     Toggle("Continue in Background", isOn: $userSettings.continueInBackground)
-                        .tint(.accent)
+                        .tint(.dropblue)
 
                     if userSettings.continueInBackground {
                         Toggle("Keep on Standby", isOn: $userSettings.standbyInBackground)
-                            .tint(.accent)
+                            .tint(.dropblue)
                     }
                 } header: {
                     Text("Background Settings")
@@ -91,7 +91,7 @@ extension MainView {
 
             Section {
                 Toggle("Disable Markdown Rendering", isOn: $userSettings.disableMarkdownRendering)
-                    .tint(.accent)
+                    .tint(.dropblue)
             }
 
             Section {
@@ -118,7 +118,7 @@ extension MainView {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button(action: { vm.activateAssistant() }) {
-                    Label("Start Assistant", image: "sidefish")
+                    Label("Start Assistant", image: "Sidefish")
                         .foregroundStyle(.white)
                 }
                 .tint(.dropblue)

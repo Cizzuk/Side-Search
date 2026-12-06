@@ -39,7 +39,7 @@ struct SideSearch: App {
                 Button {
                     NotificationCenter.default.post(name: .assistantDidActivate, object: nil)
                 } label: {
-                    Label("Start Assistant", image: "sidefish")
+                    Label("Start Assistant", image: "Sidefish")
                 }
                 .keyboardShortcut("N", modifiers: [.command])
             }

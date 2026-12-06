@@ -20,7 +20,7 @@ struct ChatHistoryView: View {
                     // Full history
                     Section {
                         Toggle("Enable Chat History", isOn: $userSettings.chatHistoryEnabled)
-                            .tint(.accent)
+                            .tint(.dropblue)
                     }
                     ChatLinkList(vm: vm, chats: vm.chats)
                 } else {
