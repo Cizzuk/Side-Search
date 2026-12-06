@@ -39,4 +39,4 @@ Apple Intelligenceに対応しているデバイスで、プライバシー重�
 
 ## ライセンス
 
-このアプリは[MIT License](https://github.com/Cizzuk/Side-Search/blob/main/LICENSE)でライセンスされています。
+このアプリは[CC0 1.0 Universal](https://github.com/Cizzuk/Side-Search/blob/main/LICENSE)でライセンスされています。
