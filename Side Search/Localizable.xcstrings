@@ -1907,6 +1907,16 @@
         }
       }
     },
+    "Your iCloud account's Siri AI quota will be consumed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloudアカウントのSiri AIの利用枠を消費します。"
+          }
+        }
+      }
+    },
     "Яндекс" : {
       "localizations" : {
         "ja" : {

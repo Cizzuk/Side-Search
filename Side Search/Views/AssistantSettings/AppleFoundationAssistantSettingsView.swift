@@ -37,6 +37,8 @@ struct AppleFoundationAssistantSettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     // PCC Quota Information
                     if assistantModel.modelType == .pcc {
+                        Text("Your iCloud account's Siri AI quota will be consumed.")
+
                         let model = PrivateCloudComputeLanguageModel()
                         if model.quotaUsage.isLimitReached {
                             Text("You have reached your quota limit.")
