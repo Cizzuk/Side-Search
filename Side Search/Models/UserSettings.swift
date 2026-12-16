@@ -16,6 +16,7 @@ final class UserSettings: ObservableObject {
     private enum Keys {
         static let currentAssistant = "currentAssistant"
         static let chatHistoryEnabled = "chatHistoryEnabled"
+        static let openChatHistoryWhenAppIsLaunched = "openChatHistoryWhenAppIsLaunched"
         static let speechLocale = "speechLocale"
         static let manuallyConfirmSpeech = "manuallyConfirmSpeech"
         static let startWithMicMuted = "startWithMicMuted"
@@ -44,6 +45,12 @@ final class UserSettings: ObservableObject {
     @Published var chatHistoryEnabled: Bool = UserDefaults.standard.bool(forKey: Keys.chatHistoryEnabled) {
         didSet {
             UserDefaults.standard.set(chatHistoryEnabled, forKey: Keys.chatHistoryEnabled)
+        }
+    }
+
+    @Published var openChatHistoryWhenAppIsLaunched: Bool = UserDefaults.standard.bool(forKey: Keys.openChatHistoryWhenAppIsLaunched) {
+        didSet {
+            UserDefaults.standard.set(openChatHistoryWhenAppIsLaunched, forKey: Keys.openChatHistoryWhenAppIsLaunched)
         }
     }
 
