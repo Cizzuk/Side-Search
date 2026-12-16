@@ -21,6 +21,8 @@ struct ChatHistoryView: View {
                     Section {
                         Toggle("Enable Chat History", isOn: $userSettings.chatHistoryEnabled)
                             .tint(.dropblue)
+                        Toggle("Open Chat History when App is Launched", isOn: $userSettings.openChatHistoryWhenAppIsLaunched)
+                            .tint(.dropblue)
                     }
                     ChatLinkList(vm: vm, chats: vm.chats)
                 } else {

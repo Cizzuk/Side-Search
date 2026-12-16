@@ -1053,6 +1053,16 @@
         }
       }
     },
+    "Open Chat History when App is Launched" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ起動時にチャット履歴を開く"
+          }
+        }
+      }
+    },
     "Open in Default App" : {
       "localizations" : {
         "ja" : {
