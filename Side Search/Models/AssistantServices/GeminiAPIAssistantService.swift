@@ -24,7 +24,8 @@ class GeminiAPIAssistantService: BaseAssistantService {
     }
 
     private struct GeminiPart: Codable {
-        let text: String
+        let text: String?
+        var thought: Bool? = nil
     }
 
     // For config
@@ -45,8 +46,12 @@ class GeminiAPIAssistantService: BaseAssistantService {
     }
 
     private struct GeminiCandidate: Codable {
-        let content: GeminiContent
+        let content: GeminiResponseContent?
         let groundingMetadata: GeminiGroundingMetadata?
+    }
+
+    private struct GeminiResponseContent: Codable {
+        let parts: [GeminiPart]?
     }
 
     // For sources
@@ -59,8 +64,8 @@ class GeminiAPIAssistantService: BaseAssistantService {
     }
 
     private struct GeminiWebSource: Codable {
-        let uri: String
-        let title: String
+        let uri: String?
+        let title: String?
     }
 
     // MARK: - Chat History
@@ -75,7 +80,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
         addMessage(AssistantMessage(from: .user, content: prompt))
         chatHistory.append(GeminiContent(role: "user", parts: [GeminiPart(text: prompt)]))
 
-        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(assistantModel.model):generateContent")
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(assistantModel.model):streamGenerateContent?alt=sse")
         else {
             addMessage(AssistantMessage(from: .system, content: "Invalid URL"))
             return
@@ -100,61 +105,135 @@ class GeminiAPIAssistantService: BaseAssistantService {
             return
         }
 
-        // Send request
-        let data: Data
+        // Send streaming request
+        let bytes: URLSession.AsyncBytes
+        let urlResponse: URLResponse
         do {
-            (data, _) = try await URLSession.shared.data(for: request)
+            (bytes, urlResponse) = try await URLSession.shared.bytes(for: request)
         } catch {
             addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
             return
         }
 
-        // Parse response
-        let response: GeminiResponse
-        do {
-            response = try JSONDecoder().decode(GeminiResponse.self, from: data)
-        } catch {
-            addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
+        if let httpResponse = urlResponse as? HTTPURLResponse,
+            !(200...299).contains(httpResponse.statusCode)
+        {
+            let data = await readAllBytes(bytes)
+            addGeminiErrorMessage(from: data)
             return
         }
 
-        // Extract response text
-        guard let candidate = response.candidates?.first,
-            let text = candidate.content.parts.first?.text
-        else {
-            // Error
-            if let dict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
-                let error = dict["error"] as? [String: Any],
-                let message = error["message"] as? String
-            {
-                // Try to extract error message
-                addMessage(AssistantMessage(from: .system, content: message))
-            } else if let errorString = String(data: data, encoding: .utf8) {
-                // Raw error string
-                addMessage(AssistantMessage(from: .system, content: errorString))
-            } else {
-                // Unknown error
-                addMessage(AssistantMessage(from: .system, content: "Unknown error occurred"))
-            }
-            return
-        }
-
-        // Extract sources
+        let messageID = UUID()
+        var text = ""
         var sources: [AssistantMessage.Source] = []
-        if let groundingChunks = candidate.groundingMetadata?.groundingChunks {
-            for chunk in groundingChunks {
-                if let web = chunk.web, let sourceURL = URL(string: web.uri) {
-                    sources.append(
-                        AssistantMessage.Source(title: web.title, url: sourceURL)
+        var lastPayload = Data()
+        var didReceiveCandidate = false
+
+        do {
+            for try await line in bytes.lines {
+                guard line.hasPrefix("data:") else { continue }
+
+                var payload = String(line.dropFirst(5))
+                if payload.hasPrefix(" ") {
+                    payload.removeFirst()
+                }
+                guard !payload.isEmpty, payload != "[DONE]",
+                    let data = payload.data(using: .utf8)
+                else { continue }
+
+                lastPayload = data
+
+                guard let response = try? JSONDecoder().decode(GeminiResponse.self, from: data),
+                    let candidate = response.candidates?.first
+                else { continue }
+
+                didReceiveCandidate = true
+
+                if let parts = candidate.content?.parts {
+                    for part in parts {
+                        if part.thought == true { continue }
+                        if let partText = part.text {
+                            text += partText
+                        }
+                    }
+                }
+
+                if let groundingChunks = candidate.groundingMetadata?.groundingChunks {
+                    for chunk in groundingChunks {
+                        if let web = chunk.web, let uri = web.uri, let sourceURL = URL(string: uri),
+                            !sources.contains(where: { $0.url == sourceURL })
+                        {
+                            sources.append(
+                                AssistantMessage.Source(title: web.title ?? uri, url: sourceURL)
+                            )
+                        }
+                    }
+                }
+
+                if !text.isEmpty {
+                    addMessage(
+                        AssistantMessage(
+                            id: messageID,
+                            from: .assistant,
+                            content: text,
+                            sources: sources
+                        ),
+                        persist: false
                     )
                 }
             }
+        } catch {
+            if !text.isEmpty {
+                addMessage(
+                    AssistantMessage(
+                        id: messageID,
+                        from: .assistant,
+                        content: text,
+                        sources: sources
+                    )
+                )
+            }
+            addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
+            return
+        }
+
+        guard didReceiveCandidate, !text.isEmpty else {
+            addGeminiErrorMessage(from: lastPayload)
+            return
         }
 
         // Add assistant message to history
         chatHistory.append(GeminiContent(role: "model", parts: [GeminiPart(text: text)]))
-        let message = AssistantMessage(from: .assistant, content: text, sources: sources)
+        let message = AssistantMessage(
+            id: messageID,
+            from: .assistant,
+            content: text,
+            sources: sources
+        )
         addMessage(message)
+    }
+
+    private func readAllBytes(_ bytes: URLSession.AsyncBytes) async -> Data {
+        var data = Data()
+        do {
+            for try await byte in bytes {
+                data.append(byte)
+            }
+        } catch {}
+        return data
+    }
+
+    private func addGeminiErrorMessage(from data: Data) {
+        if let dict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+            let error = dict["error"] as? [String: Any],
+            let message = error["message"] as? String
+        {
+            addMessage(AssistantMessage(from: .system, content: message))
+        } else if let errorString = String(data: data, encoding: .utf8), !errorString.isEmpty {
+            addMessage(AssistantMessage(from: .system, content: errorString))
+        } else {
+            addMessage(AssistantMessage(from: .system, content: "Unknown error occurred"))
+        }
     }
 
     // MARK: - Override Methods
