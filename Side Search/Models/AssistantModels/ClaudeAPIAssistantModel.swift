@@ -81,6 +81,8 @@ extension ClaudeAPIAssistantModel {
     }
 
     enum ModelType: String, CaseIterable, Identifiable, Codable {
+        case opus5_6 = "claude-opus-5-6"
+        case sonnet5_6 = "claude-sonnet-5-6"
         case haiku5_5 = "claude-haiku-5-5"
         case sonnet5_5 = "claude-sonnet-5-5"
         case opus5_5 = "claude-opus-5-5"
@@ -95,10 +97,12 @@ extension ClaudeAPIAssistantModel {
         case haiku4_5 = "claude-haiku-4-5"
 
         var id: String { self.rawValue }
-        static var `default` = Self.opus5_5
+        static var `default` = Self.opus5_6
 
         var claudeModel: ClaudeModel {
             switch self {
+            case .opus5_6: return .opus5_6
+            case .sonnet5_6: return .sonnet5_6
             case .haiku5_5: return .haiku5_5
             case .sonnet5_5: return .sonnet5_5
             case .opus5_5: return .opus5_5

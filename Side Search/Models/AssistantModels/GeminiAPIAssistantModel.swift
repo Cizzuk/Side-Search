@@ -14,7 +14,7 @@ struct GeminiAPIAssistantModel: AssistantModel, MergeCodable {
     static var availableModels: [String] = []
 
     // Model Settings
-    var model: String = "gemini-2.5-flash"
+    var model: String = "gemini-4-neon"
     var webSearch: Bool = true
 
     static func load() -> Self {

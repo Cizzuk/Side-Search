@@ -617,7 +617,7 @@
 			repositoryURL = "https://github.com/anthropics/ClaudeForFoundationModels.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.3;
+				minimumVersion = 0.2.4;
 			};
 		};
 		BE26D5132F57B15F00E28B78 /* XCRemoteSwiftPackageReference "swift-merge-codable" */ = {
