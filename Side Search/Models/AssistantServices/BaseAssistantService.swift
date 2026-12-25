@@ -249,7 +249,7 @@ class BaseAssistantService: ObservableObject {
 
     // MARK: - Message History Management
 
-    final func addMessage(_ message: AssistantMessage) {
+    final func addMessage(_ message: AssistantMessage, persist: Bool = true) {
         // If id already exists, replace it, else append
         if let index = chat.messages.firstIndex(where: { $0.id == message.id }) {
             chat.messages[index] = message
@@ -259,6 +259,8 @@ class BaseAssistantService: ObservableObject {
 
         // Set last message date as chat date
         chat.date = Date()
+
+        guard persist else { return }
 
         saveChatHistory()
 

@@ -138,7 +138,7 @@ struct AssistantView: View {
                 )
             }
 
-            if vm.responseIsPreparing {
+            if vm.responseIsPreparing && vm.chat.messages.last?.from != .assistant {
                 HStack {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle())

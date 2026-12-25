@@ -32,9 +32,21 @@ class ClaudeAPIAssistantService: BaseAssistantService {
     // MARK: - Helper Methods
 
     @MainActor
-    func generate(prompt: String) async throws -> String {
-        let response = try await session.respond(to: prompt)
-        return response.content
+    func generate(prompt: String) async throws -> AssistantMessage {
+        let stream = session.streamResponse(to: prompt)
+
+        let messageID = UUID()
+        var content = ""
+        for try await snapshot in stream {
+            content = snapshot.content
+            guard !content.isEmpty else { continue }
+            addMessage(
+                AssistantMessage(id: messageID, from: .assistant, content: content),
+                persist: false
+            )
+        }
+
+        return AssistantMessage(id: messageID, from: .assistant, content: content)
     }
 
     // MARK: - Override Methods
@@ -86,14 +98,19 @@ class ClaudeAPIAssistantService: BaseAssistantService {
             guard let self = self else { return }
 
             let message: AssistantMessage
+            let didFail: Bool
             do {
-                let response = try await generate(prompt: userInput)
-                message = AssistantMessage(from: .assistant, content: response)
+                message = try await generate(prompt: userInput)
+                didFail = false
             } catch {
+                didFail = true
                 message = AssistantMessage(from: .system, content: error.localizedDescription)
             }
 
             await MainActor.run {
+                if didFail, let lastMessage = self.chat.messages.last, lastMessage.from == .assistant {
+                    self.addMessage(lastMessage)
+                }
                 self.addMessage(message)
                 self.responseIsPreparing = false
                 self.resumeRecognize()
