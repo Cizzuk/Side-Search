@@ -45,8 +45,18 @@ class ChatHistoryViewModel: ObservableObject {
         loadChats()
     }
 
-    func clearAll() {
-        try? ChatHistorySupport.clearAll()
+    func deleteAll() {
+        try? ChatHistorySupport.deleteAll()
+        loadChats()
+    }
+
+    func deleteOlderThan(days: Int) {
+        guard let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Date()) else { return }
+        deleteBefore(cutoff)
+    }
+
+    private func deleteBefore(_ date: Date) {
+        try? ChatHistorySupport.deleteBefore(date)
         loadChats()
     }
 

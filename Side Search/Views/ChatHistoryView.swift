@@ -11,7 +11,7 @@ struct ChatHistoryView: View {
     @StateObject var vm = ChatHistoryViewModel()
     @StateObject private var userSettings = UserSettings.shared
 
-    @State private var showClearAllHistoryAlert = false
+    @State private var showDeleteHistoryAlert = false
 
     var body: some View {
         NavigationStack {
@@ -60,20 +60,26 @@ struct ChatHistoryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .destructiveAction) {
-                    Button(role: .destructive, action: { showClearAllHistoryAlert = true }) {
-                        Label("Clear All", systemImage: "minus.circle")
+                    Button(role: .destructive, action: { showDeleteHistoryAlert = true }) {
+                        Label("Delete", systemImage: "minus.circle")
                     }
                     .tint(.red)
                     .confirmationDialog(
-                        "Clear All Chat History",
-                        isPresented: $showClearAllHistoryAlert
+                        "Delete Chat History",
+                        isPresented: $showDeleteHistoryAlert
                     ) {
                         Button(role: .cancel) {}
-                        Button("Clear", role: .destructive) {
-                            vm.clearAll()
+                        Button("All History", role: .destructive) {
+                            vm.deleteAll()
+                        }
+                        Button("Older than 7 Days", role: .destructive) {
+                            vm.deleteOlderThan(days: 7)
+                        }
+                        Button("Older than 30 Days", role: .destructive) {
+                            vm.deleteOlderThan(days: 30)
                         }
                     } message: {
-                        Text("This will clear all chat history. This action cannot be undone.")
+                        Text("This will delete the selected chat history. This action cannot be undone.")
                     }
                 }
             }

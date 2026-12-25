@@ -102,9 +102,16 @@ final class ChatHistorySupport {
         }
     }
 
-    static func clearAll() throws {
+    static func deleteBefore(_ date: Date) throws {
         guard let context else { return }
 
+        let recordsToDelete = fetchRecords(in: context).filter { $0.date < date }
+        recordsToDelete.forEach { context.delete($0) }
+        try context.save()
+    }
+
+    static func deleteAll() throws {
+        guard let context else { return }
         fetchRecords(in: context).forEach { context.delete($0) }
         try context.save()
     }
