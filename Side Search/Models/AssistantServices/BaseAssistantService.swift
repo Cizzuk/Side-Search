@@ -224,13 +224,19 @@ class BaseAssistantService: ObservableObject {
         }
     }
 
-    final func dismissAssistant() {
+    final func dismissAssistant(keepChatHistory: Bool? = nil) {
         guard !isDismissed else { return }
         isDismissed = true
 
         dismissView?()
         stopRecording()
-        saveChatHistory()
+        if keepChatHistory == false {
+            try? ChatHistorySupport.delete(chat.id)
+        } else if keepChatHistory == true {
+            saveChatHistory(force: true)
+        } else {
+            saveChatHistory(force: false)
+        }
         speechRecognizer = nil
 
         UIApplication.shared.isIdleTimerDisabled = false
@@ -266,8 +272,8 @@ class BaseAssistantService: ObservableObject {
         }
     }
 
-    final func saveChatHistory() {
-        guard userSettings.chatHistoryEnabled,
+    final func saveChatHistory(force: Bool = false) {
+        guard force || userSettings.chatHistoryEnabled,
             !chat.messages.isEmpty
         else { return }
 

@@ -32,9 +32,9 @@ struct AssistantView: View {
         self.useNavigationBackButton = useNavigationBackButton
     }
 
-    func dismissView() {
+    func dismissView(keepChatHistory: Bool? = nil) {
         guard !isAssistiveAccessEnabled else { return }
-        vm.dismissAssistant()
+        vm.dismissAssistant(keepChatHistory: keepChatHistory)
         dismiss()
     }
 
@@ -235,10 +235,21 @@ struct AssistantView: View {
         if !isAssistiveAccessEnabled {
             ToolbarItem(placement: .cancellationAction) {
                 if !useNavigationBackButton {
-                    Button(role: .close) {
-                        dismissView()
+                    Menu {
+                        Button {
+                            dismissView(keepChatHistory: true)
+                        } label: {
+                            Label("Keep Chat History", systemImage: "clock")
+                        }
+                        Button(role: .destructive) {
+                            dismissView(keepChatHistory: false)
+                        } label: {
+                            Label("Don't Keep Chat History", systemImage: "trash")
+                        }
                     } label: {
                         Label("End Assistant", systemImage: "xmark")
+                    } primaryAction: {
+                        dismissView()
                     }
                 }
             }

@@ -529,6 +529,16 @@
         }
       }
     },
+    "Don't Keep Chat History" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャット履歴を残さない"
+          }
+        }
+      }
+    },
     "Dismiss Keyboard" : {
       "localizations" : {
         "ja" : {
@@ -813,6 +823,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kagi"
+          }
+        }
+      }
+    },
+    "Keep Chat History" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャット履歴を残す"
           }
         }
       }

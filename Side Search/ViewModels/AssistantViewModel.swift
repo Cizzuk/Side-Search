@@ -155,8 +155,8 @@ class AssistantViewModel: ObservableObject {
         }
     }
 
-    func dismissAssistant() {
-        service.dismissAssistant()
+    func dismissAssistant(keepChatHistory: Bool? = nil) {
+        service.dismissAssistant(keepChatHistory: keepChatHistory)
     }
 
     func startRecording() {
