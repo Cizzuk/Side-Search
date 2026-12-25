@@ -24,7 +24,15 @@ struct ChatHistoryView: View {
                         Toggle("Open Chat History when App is Launched", isOn: $userSettings.openChatHistoryWhenAppIsLaunched)
                             .tint(.dropblue)
                     }
-                    ChatLinkList(vm: vm, chats: vm.chats)
+
+                    Section {
+                        Button {
+                            NotificationCenter.default.post(name: .assistantDidActivate, object: nil)
+                        } label: {
+                            Label("Start New Chat", image: "Sidefish")
+                        }
+                        ChatLinkList(vm: vm, chats: vm.chats)
+                    }
                 } else {
                     if vm.searchResults.isEmpty {
                         // No search results

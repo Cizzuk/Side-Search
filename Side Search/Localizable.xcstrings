@@ -1523,6 +1523,16 @@
         }
       }
     },
+    "Start New Chat" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいチャットを開始"
+          }
+        }
+      }
+    },
     "Start Speech Recognition" : {
       "localizations" : {
         "ja" : {
