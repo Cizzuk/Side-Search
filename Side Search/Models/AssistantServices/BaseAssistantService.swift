@@ -238,6 +238,7 @@ class BaseAssistantService: ObservableObject {
         AssistantActivityManager.endAll()
         appFlags.isAssistantActive = false
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        NotificationCenter.default.post(name: .assistantDidEnd, object: nil)
     }
 
     // MARK: - Message History Management

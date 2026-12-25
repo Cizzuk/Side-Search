@@ -12,4 +12,5 @@ let GroupUserDefaults = UserDefaults(suiteName: "group.net.cizzuk.sidesearch")!
 extension Notification.Name {
     static let assistantDidActivate = Notification.Name("assistantDidActivate")
     static let shouldEndAssistant = Notification.Name("shouldEndAssistant")
+    static let assistantDidEnd = Notification.Name("assistantDidEnd")
 }
