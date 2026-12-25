@@ -630,10 +630,10 @@
 		};
 		BE4E0E282F35CBAC004383AB /* XCRemoteSwiftPackageReference "textual" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/gonzalezreal/textual";
+			repositoryURL = "https://github.com/Cizzuk/textual";
 			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.5.0;
+				branch = main;
+				kind = branch;
 			};
 		};
 		BE7FC5122F9A4FD400452820 /* XCRemoteSwiftPackageReference "swift-sidebridge" */ = {
