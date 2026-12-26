@@ -457,6 +457,16 @@
         }
       }
     },
+    "Custom" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタム"
+          }
+        }
+      }
+    },
     "Custom Instructions" : {
       "localizations" : {
         "ja" : {

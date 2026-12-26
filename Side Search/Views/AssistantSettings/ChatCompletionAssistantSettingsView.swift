@@ -8,8 +8,13 @@
 import SwiftUI
 
 struct ChatCompletionAssistantSettingsView: View {
+    private static let customModelTag = "net.cizzuk.sidesearch.__custom__"
+
     @State private var assistantModel = ChatCompletionAssistantModel.load()
     @State private var apiKey: String = ChatCompletionAssistantModel.loadAPIKey()
+    @State private var availableModels: [String] = ChatCompletionAssistantModel.availableModels
+    @State private var modelSelection: String = ""
+    @State private var usesCustomModel = false
 
     var body: some View {
         Group {
@@ -23,6 +28,9 @@ struct ChatCompletionAssistantSettingsView: View {
                     .submitLabel(.done)
             } header: {
                 Text("Endpoint URL")
+            }
+            .onChange(of: assistantModel.endpoint) {
+                Task { await updateAvailableModels() }
             }
 
             // API Key
@@ -39,15 +47,35 @@ struct ChatCompletionAssistantSettingsView: View {
                 Text("Enter the API key if the endpoint requires authentication. Leave it blank if not required.")
                     .padding(.bottom, 10)
             }
+            .onChange(of: apiKey) {
+                ChatCompletionAssistantModel.saveAPIKey(key: apiKey)
+                Task { await updateAvailableModels() }
+            }
 
             // Model
             Section {
-                TextField("Model", text: $assistantModel.model, prompt: Text(verbatim: "example-model"))
-                    .disableAutocorrection(true)
-                    .keyboardType(.asciiCapable)
-                    .textInputAutocapitalization(.never)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .submitLabel(.done)
+                Picker("Model", selection: $modelSelection) {
+                    Text("Select a model").tag("")
+                    ForEach(availableModels, id: \.self) { model in
+                        Text(model).tag(model)
+                    }
+                    if !usesCustomModel,
+                        !assistantModel.model.isEmpty,
+                        !availableModels.contains(assistantModel.model)
+                    {
+                        Text(assistantModel.model).tag(assistantModel.model)
+                    }
+                    Text("Custom").tag(Self.customModelTag)
+                }
+
+                if usesCustomModel {
+                    TextField("Model", text: $assistantModel.model, prompt: Text(verbatim: "example-model"))
+                        .disableAutocorrection(true)
+                        .keyboardType(.asciiCapable)
+                        .textInputAutocapitalization(.never)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .submitLabel(.done)
+                }
             } header: {
                 Text("Model")
             }
@@ -55,15 +83,36 @@ struct ChatCompletionAssistantSettingsView: View {
         .onChange(of: assistantModel) {
             saveSettings()
         }
-        .onChange(of: apiKey) {
-            ChatCompletionAssistantModel.saveAPIKey(key: apiKey)
+        .onChange(of: modelSelection) {
+            usesCustomModel = modelSelection == Self.customModelTag
+            if !usesCustomModel {
+                assistantModel.model = modelSelection
+            }
         }
         .onAppear {
             saveSettings()
+            modelSelection = assistantModel.model
+            Task { await updateAvailableModels() }
         }
     }
 
     private func saveSettings() {
         assistantModel.save()
+    }
+
+    private func updateAvailableModels() async {
+        saveSettings()
+        ChatCompletionAssistantModel.saveAPIKey(key: apiKey)
+        await ChatCompletionAssistantModel.getModels()
+        availableModels = ChatCompletionAssistantModel.availableModels
+        guard !usesCustomModel else { return }
+
+        if assistantModel.model.isEmpty {
+            modelSelection = ""
+        } else if availableModels.contains(assistantModel.model) {
+            modelSelection = assistantModel.model
+        } else {
+            modelSelection = Self.customModelTag
+        }
     }
 }

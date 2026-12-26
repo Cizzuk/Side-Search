@@ -11,6 +11,8 @@ import MergeCodablePackage
 struct ChatCompletionAssistantModel: AssistantModel, MergeCodable {
     private static let userDefaultsKey = "chatCompletionAssistantSettings"
 
+    static var availableModels: [String] = []
+
     // Model Settings
     var endpoint: String = ""
     var model: String = ""
@@ -45,5 +47,48 @@ extension ChatCompletionAssistantModel {
 
     static func existsAPIKey() -> Bool {
         return KeychainSupport.exists(key: keychainKey)
+    }
+
+    static func getModels() async {
+        let settings = load()
+        var endpoint = settings.endpoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        while endpoint.hasSuffix("/") {
+            endpoint.removeLast()
+        }
+
+        guard !endpoint.isEmpty,
+            let url = URL(string: endpoint + "/models")
+        else {
+            availableModels = []
+            return
+        }
+
+        var request = URLRequest(url: url)
+        let apiKey = loadAPIKey()
+        if !apiKey.isEmpty {
+            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        }
+
+        do {
+            // Fetch models
+            let (data, _) = try await URLSession.shared.data(for: request)
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                let models = json["data"] as? [[String: Any]]
+            else { return }
+
+            // Create model list
+            let modelNames = models.compactMap { $0["id"] as? String }
+
+            await MainActor.run {
+                availableModels = modelNames.sorted()
+            }
+        } catch {
+            #if DEBUG
+                print("Error fetching Chat Completion models: \(error)")
+            #endif
+            await MainActor.run {
+                availableModels = []
+            }
+        }
     }
 }
