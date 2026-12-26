@@ -1,5 +1,5 @@
 //
-//  ChatCompletionAssistant.swift
+//  ChatCompletionsAssistant.swift
 //  Side Search
 //
 //  Created by Cizzuk on 2026/12/26.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ChatCompletionAssistant: AssistantDescriptionProvider {
+struct ChatCompletionsAssistant: AssistantDescriptionProvider {
     static var assistantDescription = LocalizedStringResource("This assistant can converse using a Chat Completions compatible API.")
     static var assistantImage = Image(systemName: "text.bubble.fill")
     static var assistantGradient = Gradient(colors: [

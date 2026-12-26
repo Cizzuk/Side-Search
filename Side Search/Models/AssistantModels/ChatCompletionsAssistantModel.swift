@@ -1,5 +1,5 @@
 //
-//  ChatCompletionAssistantModel.swift
+//  ChatCompletionsAssistantModel.swift
 //  Side Search
 //
 //  Created by Cizzuk on 2026/12/26.
@@ -8,8 +8,8 @@
 import Foundation
 import MergeCodablePackage
 
-struct ChatCompletionAssistantModel: AssistantModel, MergeCodable {
-    private static let userDefaultsKey = "chatCompletionAssistantSettings"
+struct ChatCompletionsAssistantModel: AssistantModel, MergeCodable {
+    private static let userDefaultsKey = "chatCompletionsAssistantSettings"
 
     static var availableModels: [String] = []
 
@@ -29,9 +29,9 @@ struct ChatCompletionAssistantModel: AssistantModel, MergeCodable {
     }
 }
 
-extension ChatCompletionAssistantModel {
+extension ChatCompletionsAssistantModel {
     // API Key in Keychain
-    private static let keychainKey = "chatCompletionAPIKey"
+    private static let keychainKey = "chatCompletionsAPIKey"
 
     static func loadAPIKey() -> String {
         return KeychainSupport.load(key: keychainKey) ?? ""
@@ -84,7 +84,7 @@ extension ChatCompletionAssistantModel {
             }
         } catch {
             #if DEBUG
-                print("Error fetching Chat Completion models: \(error)")
+                print("Error fetching Chat Completions models: \(error)")
             #endif
             await MainActor.run {
                 availableModels = []

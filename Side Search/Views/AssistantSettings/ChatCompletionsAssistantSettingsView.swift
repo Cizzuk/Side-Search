@@ -1,5 +1,5 @@
 //
-//  ChatCompletionAssistantSettingsView.swift
+//  ChatCompletionsAssistantSettingsView.swift
 //  Side Search
 //
 //  Created by Cizzuk on 2026/12/26.
@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-struct ChatCompletionAssistantSettingsView: View {
+struct ChatCompletionsAssistantSettingsView: View {
     private static let customModelTag = "net.cizzuk.sidesearch.__custom__"
 
-    @State private var assistantModel = ChatCompletionAssistantModel.load()
-    @State private var apiKey: String = ChatCompletionAssistantModel.loadAPIKey()
-    @State private var availableModels: [String] = ChatCompletionAssistantModel.availableModels
+    @State private var assistantModel = ChatCompletionsAssistantModel.load()
+    @State private var apiKey: String = ChatCompletionsAssistantModel.loadAPIKey()
+    @State private var availableModels: [String] = ChatCompletionsAssistantModel.availableModels
     @State private var modelSelection: String = ""
     @State private var usesCustomModel = false
 
@@ -48,7 +48,7 @@ struct ChatCompletionAssistantSettingsView: View {
                     .padding(.bottom, 10)
             }
             .onChange(of: apiKey) {
-                ChatCompletionAssistantModel.saveAPIKey(key: apiKey)
+                ChatCompletionsAssistantModel.saveAPIKey(key: apiKey)
                 Task { await updateAvailableModels() }
             }
 
@@ -102,9 +102,9 @@ struct ChatCompletionAssistantSettingsView: View {
 
     private func updateAvailableModels() async {
         saveSettings()
-        ChatCompletionAssistantModel.saveAPIKey(key: apiKey)
-        await ChatCompletionAssistantModel.getModels()
-        availableModels = ChatCompletionAssistantModel.availableModels
+        ChatCompletionsAssistantModel.saveAPIKey(key: apiKey)
+        await ChatCompletionsAssistantModel.getModels()
+        availableModels = ChatCompletionsAssistantModel.availableModels
         guard !usesCustomModel else { return }
 
         if assistantModel.model.isEmpty {
