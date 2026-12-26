@@ -25,6 +25,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let model: String
         let messages: [ChatMessage]
         let stream: Bool
+        let reasoning_effort: String
     }
 
     private struct ChatStreamResponse: Codable {
@@ -75,7 +76,8 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let chatRequest = ChatRequest(
             model: assistantModel.model,
             messages: chatHistory,
-            stream: true
+            stream: true,
+            reasoning_effort: assistantModel.reasoningEffort.rawValue
         )
 
         do {

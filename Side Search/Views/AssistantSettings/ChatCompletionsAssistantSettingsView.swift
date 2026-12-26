@@ -76,6 +76,12 @@ struct ChatCompletionsAssistantSettingsView: View {
                         .environment(\.layoutDirection, .leftToRight)
                         .submitLabel(.done)
                 }
+
+                Picker("Reasoning Effort", selection: $assistantModel.reasoningEffort) {
+                    ForEach(ChatCompletionsAssistantModel.ReasoningEffort.allCases) { effort in
+                        Text(effort.rawValue).tag(effort)
+                    }
+                }
             } header: {
                 Text("Model")
             }

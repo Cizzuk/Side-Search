@@ -16,6 +16,7 @@ struct ChatCompletionsAssistantModel: AssistantModel, MergeCodable {
     // Model Settings
     var endpoint: String = ""
     var model: String = ""
+    var reasoningEffort: ReasoningEffort = .default
 
     static func load() -> Self {
         guard let rawData = UserDefaults.standard.data(forKey: Self.userDefaultsKey) else { return Self() }
@@ -47,6 +48,13 @@ extension ChatCompletionsAssistantModel {
 
     static func existsAPIKey() -> Bool {
         return KeychainSupport.exists(key: keychainKey)
+    }
+
+    enum ReasoningEffort: String, CaseIterable, Identifiable, Codable {
+        case none, minimal, low, medium, high, xhigh, max
+
+        var id: String { self.rawValue }
+        static var `default` = Self.high
     }
 
     static func getModels() async {
