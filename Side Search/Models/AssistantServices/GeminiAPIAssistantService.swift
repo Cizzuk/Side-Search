@@ -72,6 +72,14 @@ class GeminiAPIAssistantService: BaseAssistantService {
 
     private var chatHistory: [GeminiContent] = []
 
+    private static let urlSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 60 * 10
+        configuration.timeoutIntervalForResource = 60 * 30
+        configuration.waitsForConnectivity = true
+        return URLSession(configuration: configuration)
+    }()
+
     // MARK: - Helper Methods
 
     @MainActor
@@ -89,6 +97,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
         // Prepare request
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = 60 * 10
         request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
@@ -109,7 +118,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
         let bytes: URLSession.AsyncBytes
         let urlResponse: URLResponse
         do {
-            (bytes, urlResponse) = try await URLSession.shared.bytes(for: request)
+            (bytes, urlResponse) = try await Self.urlSession.bytes(for: request)
         } catch {
             addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
             return

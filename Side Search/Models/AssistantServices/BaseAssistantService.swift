@@ -27,6 +27,8 @@ class BaseAssistantService: ObservableObject {
         didSet { if isEnded { stopRecording() } }
     }
 
+    private var responseBackgroundTask: UIBackgroundTaskIdentifier = .invalid
+
     @Published var isRecording = false {
         didSet {
             updateActivateIntent()
@@ -43,7 +45,10 @@ class BaseAssistantService: ObservableObject {
     }
 
     @Published var responseIsPreparing = false {
-        didSet { updateLiveActivityStatus() }
+        didSet {
+            updateLiveActivityStatus()
+            updateResponseBackgroundTask()
+        }
     }
 
     @Published var micLevel: Float = 0.0
@@ -131,7 +136,7 @@ class BaseAssistantService: ObservableObject {
         case .background:
             // Background support check
             Task {
-                if await isBackgroundAvailable() && isRecording {
+                if await isBackgroundAvailable() && (isRecording || responseIsPreparing) {
                     let _ = await UserNotificationSupport.requestAuthorization()
                 } else {
                     stopRecording()
@@ -238,6 +243,7 @@ class BaseAssistantService: ObservableObject {
             saveChatHistory(force: false)
         }
         speechRecognizer = nil
+        endResponseBackgroundTask()
 
         UIApplication.shared.isIdleTimerDisabled = false
         ActivateIntent.setShouldBackground(false)
@@ -294,7 +300,7 @@ class BaseAssistantService: ObservableObject {
     }
 
     final func pauseRecognize() {
-        speechRecognizer?.stopRecognize()
+        speechRecognizer?.pauseRecognize()
     }
 
     final func resumeRecognize() {
@@ -345,6 +351,25 @@ class BaseAssistantService: ObservableObject {
         }
 
         return true
+    }
+
+    private final func updateResponseBackgroundTask() {
+        if responseIsPreparing {
+            guard responseBackgroundTask == .invalid else { return }
+            responseBackgroundTask = UIApplication.shared.beginBackgroundTask(
+                withName: "WaitingForAssistantResponse"
+            ) { [weak self] in
+                self?.endResponseBackgroundTask()
+            }
+        } else {
+            endResponseBackgroundTask()
+        }
+    }
+
+    private final func endResponseBackgroundTask() {
+        guard responseBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(responseBackgroundTask)
+        responseBackgroundTask = .invalid
     }
 
     private final func updateIdleTimerDisabled() {

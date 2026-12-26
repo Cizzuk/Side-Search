@@ -44,6 +44,14 @@ class ChatCompletionsAssistantService: BaseAssistantService {
 
     private var chatHistory: [ChatMessage] = []
 
+    private static let urlSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 60 * 10  // 10 mins
+        configuration.timeoutIntervalForResource = 60 * 30  // 30 mins
+        configuration.waitsForConnectivity = true
+        return URLSession(configuration: configuration)
+    }()
+
     // MARK: - Helper Methods
 
     @MainActor
@@ -67,6 +75,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         // Prepare request
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = 60 * 10  // 10 mins
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if !apiKey.isEmpty {
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
@@ -91,7 +100,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let bytes: URLSession.AsyncBytes
         let urlResponse: URLResponse
         do {
-            (bytes, urlResponse) = try await URLSession.shared.bytes(for: request)
+            (bytes, urlResponse) = try await Self.urlSession.bytes(for: request)
         } catch {
             addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
             return

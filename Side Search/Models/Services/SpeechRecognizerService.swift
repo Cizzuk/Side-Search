@@ -170,8 +170,12 @@ class SpeechRecognizerService: ObservableObject {
     // MARK: - Speech Recognition Controls
 
     func stopRecognize() {
-        stopSilenceTimer()
+        pauseRecognize()
         removeInputTap()
+    }
+
+    func pauseRecognize() {
+        stopSilenceTimer()
 
         recognitionRequestLock.lock()
         let request = recognitionRequest
