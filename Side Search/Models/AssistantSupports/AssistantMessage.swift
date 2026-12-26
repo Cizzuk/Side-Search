@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SideBridge
 
 // MARK: - 'AssistantMessage' does NOT conform to 'MergeCodable'.
 // If future changes require merge support, first make this struct conform to 'MergeCodable'.
