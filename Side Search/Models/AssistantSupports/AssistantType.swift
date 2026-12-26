@@ -15,6 +15,23 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
     case geminiAPI
     case chatCompletions
 
+    init?(rawValue: String) {
+        switch rawValue {
+        case "urlBased":
+            self = .urlBased
+        case "appleFoundation":
+            self = .appleFoundation
+        case "claudeAPI":
+            self = .claudeAPI
+        case "geminiAPI":
+            self = .geminiAPI
+        case "chatCompletions", "sideBridge":
+            self = .chatCompletions
+        default:
+            return nil
+        }
+    }
+
     static var `default`: AssistantType {
         return .urlBased
     }
