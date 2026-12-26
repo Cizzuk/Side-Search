@@ -29,16 +29,29 @@ struct AppleFoundationAssistant: AssistantDescriptionProvider {
     static var assistantIsAI: Bool = true
     static var backgroundSupports: Bool = true
 
-    static func isAvailable() -> Bool {
+    static func isAvailable() -> LocalizedStringResource? {
+        if !DeclaredAgeRangeSupport.isAdult {
+            return "This assistant is not available due to age restrictions."
+        }
+
         if GeoHelper.isChinaMainland() {
-            return false
+            return "This assistant is not available in mainland China."
         }
 
         switch SystemLanguageModel.default.availability {
         case .available:
-            return true
-        case .unavailable:
-            return false
+            return nil
+        case .unavailable(let reason):
+            switch reason {
+            case .deviceNotEligible:
+                return "Apple Intelligence is not available on this device."
+            case .appleIntelligenceNotEnabled:
+                return "Apple Intelligence is not enabled."
+            case .modelNotReady:
+                return "Apple Intelligence model is being prepared."
+            @unknown default:
+                return "Apple Intelligence is not available on this device."
+            }
         }
     }
 }

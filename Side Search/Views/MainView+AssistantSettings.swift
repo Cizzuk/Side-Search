@@ -35,6 +35,11 @@ extension MainView {
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
+            } footer: {
+                if let unavailableReason = userSettings.currentAssistant.DescriptionProviderType.isAvailable() {
+                    Text(unavailableReason)
+                        .padding(.bottom, 10)
+                }
             }
 
             // MARK: Assistant Settings
@@ -140,13 +145,29 @@ extension MainView {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(action: { vm.activateAssistant() }) {
+                Button(action: {
+                    if let unavailableReason = userSettings.currentAssistant.DescriptionProviderType.isAvailable() {
+                        assistantUnavailableReason = unavailableReason
+                        showAssistantUnavailableAlert = true
+                        UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    } else {
+                        vm.activateAssistant()
+                    }
+                }) {
                     Label("Start Assistant", image: "Sidefish")
                         .foregroundStyle(.white)
                 }
                 .tint(.dropblue)
                 .buttonStyle(.glassProminent)
                 .matchedTransitionSource(id: id_activateAssistantButton, in: ns_assistantView)
+                .confirmationDialog(
+                    "Unavailable",
+                    isPresented: $showAssistantUnavailableAlert
+                ) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(assistantUnavailableReason)
+                }
             }
         }
     }

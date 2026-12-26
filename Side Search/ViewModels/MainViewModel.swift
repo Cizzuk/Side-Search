@@ -69,6 +69,7 @@ class MainViewModel: ObservableObject {
 
     func activateAssistant() {
         guard !appFlags.isAssistantActive else { return }
+
         // Close sheets and covers
         closeAllModals()
 

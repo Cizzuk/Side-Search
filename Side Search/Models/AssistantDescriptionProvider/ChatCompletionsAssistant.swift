@@ -30,5 +30,5 @@ struct ChatCompletionsAssistant: AssistantDescriptionProvider {
     static var assistantIsAI: Bool = true
     static var backgroundSupports: Bool = true
 
-    static func isAvailable() -> Bool { return true }
+    static func isAvailable() -> LocalizedStringResource? { return nil }
 }

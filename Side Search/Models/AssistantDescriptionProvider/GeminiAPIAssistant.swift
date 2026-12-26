@@ -28,11 +28,15 @@ struct GeminiAPIAssistant: AssistantDescriptionProvider {
     static var assistantIsAI: Bool = true
     static var backgroundSupports: Bool = true
 
-    static func isAvailable() -> Bool {
-        if GeoHelper.isChinaMainland() {
-            return false
+    static func isAvailable() -> LocalizedStringResource? {
+        if !DeclaredAgeRangeSupport.isAdult {
+            return "This assistant is not available due to age restrictions."
         }
 
-        return true
+        if GeoHelper.isChinaMainland() {
+            return "This assistant is not available in mainland China."
+        }
+
+        return nil
     }
 }

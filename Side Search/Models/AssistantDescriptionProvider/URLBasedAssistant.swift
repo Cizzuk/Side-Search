@@ -30,5 +30,5 @@ struct URLBasedAssistant: AssistantDescriptionProvider {
     static var assistantIsAI: Bool = false
     static var backgroundSupports: Bool = false
 
-    static func isAvailable() -> Bool { return true }
+    static func isAvailable() -> LocalizedStringResource? { return nil }
 }

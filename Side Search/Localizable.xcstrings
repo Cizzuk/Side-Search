@@ -113,6 +113,36 @@
         }
       }
     },
+    "Apple Intelligence is not available on this device." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスではApple Intelligenceを利用できません。"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is not enabled." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligenceが有効になっていません。"
+          }
+        }
+      }
+    },
+    "Apple Intelligence model is being prepared." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligenceのモデルが準備中です。"
+          }
+        }
+      }
+    },
     "Ask Assistant" : {
       "localizations" : {
         "ja" : {
@@ -1732,6 +1762,26 @@
         }
       }
     },
+    "This assistant is not available due to age restrictions." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢制限により、このアシスタントは利用できません。"
+          }
+        }
+      }
+    },
+    "This assistant is not available in mainland China." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国本土では、このアシスタントは利用できません。"
+          }
+        }
+      }
+    },
     "This assistant is not available." : {
       "localizations" : {
         "ja" : {
@@ -1818,6 +1868,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "メッセージを翻訳"
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用できません"
           }
         }
       }

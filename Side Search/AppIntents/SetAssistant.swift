@@ -34,7 +34,7 @@ struct SetAssistant: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard type.DescriptionProviderType.isAvailable() else {
+        guard type.DescriptionProviderType.isAvailable() == nil else {
             throw PerformError.notAvailable
         }
 

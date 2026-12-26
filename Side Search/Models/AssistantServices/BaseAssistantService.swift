@@ -343,9 +343,12 @@ class BaseAssistantService: ObservableObject {
     final func checkAvailability(shouldShowError: Bool = true) -> Bool {
         if isEnded { return false }
 
-        if !chat.assistantType.DescriptionProviderType.isAvailable() {
+        if let unavailableReason = chat.assistantType.DescriptionProviderType.isAvailable() {
             if shouldShowError {
-                onError?("This assistant is not available.")
+                let message = String(localized: unavailableReason)
+                if chat.messages.last?.from != .system || chat.messages.last?.content != message {
+                    addMessage(AssistantMessage(from: .system, content: message))
+                }
             }
             return false
         }

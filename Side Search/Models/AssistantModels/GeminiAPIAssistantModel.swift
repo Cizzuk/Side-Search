@@ -50,7 +50,7 @@ extension GeminiAPIAssistantModel {
     }
 
     static func getModels(force: Bool = false) async {
-        guard GeminiAPIAssistant.isAvailable() else {
+        guard GeminiAPIAssistant.isAvailable() == nil else {
             availableModels = []
             return
         }

@@ -5,11 +5,28 @@
 //  Created by Cizzuk on 2026/12/26.
 //
 
+import Combine
 import SwiftUI
 
 #if canImport(DeclaredAgeRange) && !os(visionOS)
     import DeclaredAgeRange
 #endif
+
+enum DeclaredAgeRangeSupport {
+    static var isAdult: Bool {
+        let defaults = UserDefaults.standard
+
+        if let lowerBound = defaults.object(forKey: "ageRange.lowerBound") as? Int {
+            return lowerBound >= 18
+        }
+
+        if let upperBound = defaults.object(forKey: "ageRange.upperBound") as? Int {
+            return upperBound >= 18
+        }
+
+        return true
+    }
+}
 
 extension View {
     func requestDeclaredAgeRangeIfNeeded() -> some View {
@@ -33,6 +50,7 @@ extension View {
         func body(content: Content) -> some View {
             content.task {
                 await requestAndStoreAgeRange()
+                UserSettings.shared.objectWillChange.send()
             }
         }
 

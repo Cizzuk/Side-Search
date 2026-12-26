@@ -18,6 +18,8 @@ struct MainView: View {
     @StateObject var userSettings = UserSettings.shared
 
     @State var showClearInAppBrowserDataAlert = false
+    @State var showAssistantUnavailableAlert = false
+    @State var assistantUnavailableReason: LocalizedStringResource = ""
 
     @Namespace var ns_assistantView
     let id_activateAssistantButton = "activateAssistantButton"
@@ -70,7 +72,6 @@ struct MainView: View {
                             } label: {
                                 AssistantListRow(type: type)
                             }
-                            .disabled(!type.DescriptionProviderType.isAvailable())
                         }
                     }
                 }
