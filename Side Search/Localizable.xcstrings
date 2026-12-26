@@ -153,16 +153,6 @@
         }
       }
     },
-    "Authentication Key" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "認証鍵"
-          }
-        }
-      }
-    },
     "Background Only" : {
       "localizations" : {
         "ja" : {
@@ -259,6 +249,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アイコンを変更"
+          }
+        }
+      }
+    },
+    "Chat Completions" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat Completions"
           }
         }
       }
@@ -529,22 +529,22 @@
         }
       }
     },
-    "Don't Keep Chat History" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チャット履歴を残さない"
-          }
-        }
-      }
-    },
     "Dismiss Keyboard" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードを閉じる"
+          }
+        }
+      }
+    },
+    "Don't Keep Chat History" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チャット履歴を残さない"
           }
         }
       }
@@ -641,22 +641,12 @@
         }
       }
     },
-    "Enter the authentication key if the endpoint requires authentication. Leave it blank if not required." : {
+    "Enter the API key if the endpoint requires authentication. Leave it blank if not required." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エンドポイントで認証が必要な場合は認証鍵を入力します。不要な場合は空にします。"
-          }
-        }
-      }
-    },
-    "Enter the URL for your custom Side Bridge endpoint." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたのカスタムSide BridgeエンドポイントのURLを入力します。"
+            "value" : "エンドポイントが認証を必要とする場合はAPIキーを入力してください。必要ない場合は空欄のままにしてください。"
           }
         }
       }
@@ -853,16 +843,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "言語"
-          }
-        }
-      }
-    },
-    "Learn more about Side Bridge..." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Side Bridgeの詳細…"
           }
         }
       }
@@ -1467,9 +1447,6 @@
         }
       }
     },
-    "Side Bridge" : {
-      "shouldTranslate" : false
-    },
     "Side Button Tip" : {
       "localizations" : {
         "ja" : {
@@ -1695,6 +1672,16 @@
         }
       }
     },
+    "This assistant can converse using a Chat Completions compatible API." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat Completions互換APIを使用して会話を行うことができるアシスタントです。"
+          }
+        }
+      }
+    },
     "This assistant is an AI and can make mistakes." : {
       "localizations" : {
         "ja" : {
@@ -1911,16 +1898,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あなた"
-          }
-        }
-      }
-    },
-    "You can create and use your own endpoint called Side Bridge, which serves as a bridge between any conversational assistant and Side Search. This is for advanced users." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "任意の会話型アシスタントとSide Searchの架け橋となる、Side Bridgeと呼ばれるエンドポイントをご自身で作成して利用できます。高度なユーザー向けです。"
           }
         }
       }

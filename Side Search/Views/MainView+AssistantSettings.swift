@@ -18,7 +18,7 @@ extension MainView {
             Section {
                 let assistant = userSettings.currentAssistant
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .center) {
+                    HStack(alignment: .top) {
                         Text(assistant.displayName)
                             .font(.title3)
                             .bold()

@@ -13,7 +13,7 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
     case appleFoundation
     case claudeAPI
     case geminiAPI
-    case sideBridge
+    case chatCompletion
 
     static var `default`: AssistantType {
         return .urlBased
@@ -28,7 +28,7 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
         .appleFoundation: "Apple Foundation Models",
         .claudeAPI: "Claude API",
         .geminiAPI: "Google Gemini API",
-        .sideBridge: "Side Bridge",
+        .chatCompletion: "Chat Completions",
     ]
 
     var displayName: LocalizedStringResource {
@@ -45,8 +45,8 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
             return ClaudeAPIAssistant.self
         case .geminiAPI:
             return GeminiAPIAssistant.self
-        case .sideBridge:
-            return SideBridgeAssistant.self
+        case .chatCompletion:
+            return ChatCompletionAssistant.self
         }
     }
 
@@ -60,8 +60,8 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
             return ClaudeAPIAssistantModel.self
         case .geminiAPI:
             return GeminiAPIAssistantModel.self
-        case .sideBridge:
-            return SideBridgeAssistantModel.self
+        case .chatCompletion:
+            return ChatCompletionAssistantModel.self
         }
     }
 
@@ -75,8 +75,8 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
             return ClaudeAPIAssistantService.self
         case .geminiAPI:
             return GeminiAPIAssistantService.self
-        case .sideBridge:
-            return SideBridgeAssistantService.self
+        case .chatCompletion:
+            return ChatCompletionAssistantService.self
         }
     }
 
@@ -90,8 +90,8 @@ enum AssistantType: String, CaseIterable, Codable, AppEnum {
             return ClaudeAPIAssistantSettingsView()
         case .geminiAPI:
             return GeminiAPIAssistantSettingsView()
-        case .sideBridge:
-            return SideBridgeAssistantSettingsView()
+        case .chatCompletion:
+            return ChatCompletionAssistantSettingsView()
         }
     }
 }

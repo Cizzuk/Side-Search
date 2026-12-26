@@ -1,18 +1,19 @@
 //
-//  SideBridgeAssistantModel.swift
+//  ChatCompletionAssistantModel.swift
 //  Side Search
 //
-//  Created by Cizzuk on 2025/12/24.
+//  Created by Cizzuk on 2026/12/26.
 //
 
 import Foundation
 import MergeCodablePackage
 
-struct SideBridgeAssistantModel: AssistantModel, MergeCodable {
-    private static let userDefaultsKey = "sideBridgeAssistantSettings"
+struct ChatCompletionAssistantModel: AssistantModel, MergeCodable {
+    private static let userDefaultsKey = "chatCompletionAssistantSettings"
 
     // Model Settings
     var endpoint: String = ""
+    var model: String = ""
 
     static func load() -> Self {
         guard let rawData = UserDefaults.standard.data(forKey: Self.userDefaultsKey) else { return Self() }
@@ -26,23 +27,23 @@ struct SideBridgeAssistantModel: AssistantModel, MergeCodable {
     }
 }
 
-extension SideBridgeAssistantModel {
-    // Auth Key in Keychain
-    private static let keychainKey = "sideBridgeAuthKey"
+extension ChatCompletionAssistantModel {
+    // API Key in Keychain
+    private static let keychainKey = "chatCompletionAPIKey"
 
-    static func loadAuthKey() -> String {
+    static func loadAPIKey() -> String {
         return KeychainSupport.load(key: keychainKey) ?? ""
     }
 
-    static func saveAuthKey(key: String) {
+    static func saveAPIKey(key: String) {
         KeychainSupport.save(key: keychainKey, value: key)
     }
 
-    static func deleteAuthKey() {
+    static func deleteAPIKey() {
         KeychainSupport.delete(key: keychainKey)
     }
 
-    static func existsAuthKey() -> Bool {
+    static func existsAPIKey() -> Bool {
         return KeychainSupport.exists(key: keychainKey)
     }
 }

@@ -25,7 +25,7 @@ struct MainView: View {
     @ViewBuilder
     func AssistantListRow(type: AssistantType) -> some View {
         let isSelected = userSettings.currentAssistant == type
-        HStack(alignment: .top) {
+        HStack(alignment: .center) {
             Text(type.displayName)
                 .font(.title3)
                 .bold(isSelected)
