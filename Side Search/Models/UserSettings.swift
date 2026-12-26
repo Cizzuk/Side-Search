@@ -11,6 +11,8 @@ import Speech
 
 final class UserSettings: ObservableObject {
     static let shared = UserSettings()
+    static var firstLaunch = false
+
     private init() {}
 
     private enum Keys {
@@ -35,6 +37,8 @@ final class UserSettings: ObservableObject {
         {
             return storedAssistant
         }
+        UserDefaults.standard.set(AssistantType.default.rawValue, forKey: Keys.currentAssistant)
+        firstLaunch = true
         return .default
     }()
     {

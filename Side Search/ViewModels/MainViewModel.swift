@@ -18,7 +18,15 @@ class MainViewModel: ObservableObject {
     @Published var safariViewURL: URL?
     @Published var showTmpCurtain = false
 
-    @Published var path: Route? = UserSettings.shared.openChatHistoryWhenAppIsLaunched ? .chatHistory : .assistantSettings
+    @Published var path: Route? = {
+        if UserSettings.firstLaunch {
+            return nil
+        } else if UserSettings.shared.openChatHistoryWhenAppIsLaunched {
+            return .chatHistory
+        } else {
+            return .assistantSettings
+        }
+    }()
 
     enum Modals {
         case assistant
