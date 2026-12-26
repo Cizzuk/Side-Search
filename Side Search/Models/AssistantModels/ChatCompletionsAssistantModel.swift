@@ -33,22 +33,22 @@ struct ChatCompletionsAssistantModel: AssistantModel, MergeCodable {
 }
 
 extension ChatCompletionsAssistantModel {
-    // API Key in Keychain
-    private static let keychainKey = "chatCompletionsAPIKey"
+    // Bearer Token in Keychain
+    private static let keychainKey = "chatCompletionsBearerToken"
 
-    static func loadAPIKey() -> String {
+    static func loadBearerToken() -> String {
         return KeychainSupport.load(key: keychainKey) ?? ""
     }
 
-    static func saveAPIKey(key: String) {
-        KeychainSupport.save(key: keychainKey, value: key)
+    static func saveBearerToken(_ token: String) {
+        KeychainSupport.save(key: keychainKey, value: token)
     }
 
-    static func deleteAPIKey() {
+    static func deleteBearerToken() {
         KeychainSupport.delete(key: keychainKey)
     }
 
-    static func existsAPIKey() -> Bool {
+    static func existsBearerToken() -> Bool {
         return KeychainSupport.exists(key: keychainKey)
     }
 
@@ -75,9 +75,9 @@ extension ChatCompletionsAssistantModel {
 
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        let apiKey = loadAPIKey()
-        if !apiKey.isEmpty {
-            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        let bearerToken = loadBearerToken()
+        if !bearerToken.isEmpty {
+            request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
         }
 
         do {

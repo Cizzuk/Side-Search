@@ -721,12 +721,12 @@
         }
       }
     },
-    "Enter the API key if the endpoint requires authentication. Leave it blank if not required." : {
+    "Enter the Bearer Token if the endpoint requires authentication. Leave it blank if not required." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "エンドポイントが認証を必要とする場合はAPIキーを入力してください。必要ない場合は空欄のままにしてください。"
+            "value" : "エンドポイントが認証を必要とする場合はBearerトークンを入力してください。必要ない場合は空欄のままにしてください。"
           }
         }
       }

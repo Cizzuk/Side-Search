@@ -68,6 +68,7 @@ extension GeminiAPIAssistantModel {
         }
 
         var request = URLRequest(url: url)
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
 
         do {

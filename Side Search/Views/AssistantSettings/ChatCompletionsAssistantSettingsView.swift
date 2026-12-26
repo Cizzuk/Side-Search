@@ -11,7 +11,7 @@ struct ChatCompletionsAssistantSettingsView: View {
     private static let customModelTag = "net.cizzuk.sidesearch.__custom__"
 
     @State private var assistantModel = ChatCompletionsAssistantModel.load()
-    @State private var apiKey: String = ChatCompletionsAssistantModel.loadAPIKey()
+    @State private var bearerToken: String = ChatCompletionsAssistantModel.loadBearerToken()
     @State private var availableModels: [String] = ChatCompletionsAssistantModel.availableModels
     @State private var modelSelection: String = ""
     @State private var usesCustomModel = false
@@ -33,22 +33,22 @@ struct ChatCompletionsAssistantSettingsView: View {
                 Task { await updateAvailableModels() }
             }
 
-            // API Key
+            // Bearer Token
             Section {
-                SecureField("API Key", text: $apiKey)
+                SecureField("Bearer Token", text: $bearerToken)
                     .disableAutocorrection(true)
                     .keyboardType(.asciiCapable)
                     .textInputAutocapitalization(.never)
                     .environment(\.layoutDirection, .leftToRight)
                     .submitLabel(.done)
             } header: {
-                Text("API Key")
+                Text("Bearer Token")
             } footer: {
-                Text("Enter the API key if the endpoint requires authentication. Leave it blank if not required.")
+                Text("Enter the Bearer Token if the endpoint requires authentication. Leave it blank if not required.")
                     .padding(.bottom, 10)
             }
-            .onChange(of: apiKey) {
-                ChatCompletionsAssistantModel.saveAPIKey(key: apiKey)
+            .onChange(of: bearerToken) {
+                ChatCompletionsAssistantModel.saveBearerToken(bearerToken)
                 Task { await updateAvailableModels() }
             }
 
@@ -115,7 +115,7 @@ struct ChatCompletionsAssistantSettingsView: View {
 
     private func updateAvailableModels() async {
         saveSettings()
-        ChatCompletionsAssistantModel.saveAPIKey(key: apiKey)
+        ChatCompletionsAssistantModel.saveBearerToken(bearerToken)
         await ChatCompletionsAssistantModel.getModels()
         availableModels = ChatCompletionsAssistantModel.availableModels
         guard !usesCustomModel else { return }

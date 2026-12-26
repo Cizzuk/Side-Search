@@ -98,6 +98,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 60 * 10
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 

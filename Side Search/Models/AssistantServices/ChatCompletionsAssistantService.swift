@@ -12,7 +12,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
     // MARK: - Assistant Settings
 
     private var assistantModel = ChatCompletionsAssistantModel.load()
-    private var apiKey: String = ChatCompletionsAssistantModel.loadAPIKey()
+    private var bearerToken: String = ChatCompletionsAssistantModel.loadBearerToken()
 
     // MARK: - Chat Completions Types for JSON
 
@@ -226,8 +226,8 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         request.timeoutInterval = 60 * 10  // 10 mins
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        if !apiKey.isEmpty {
-            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        if !bearerToken.isEmpty {
+            request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
         }
 
         // Create request body
