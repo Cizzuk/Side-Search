@@ -21,6 +21,7 @@ class BaseAssistantService: ObservableObject {
     // View State
     var lastScenePhase: ScenePhase = .active
     private var isDismissed = false
+    private var forceSaveChatHistory: Bool? = nil
 
     // Assistant State
     @Published var isEnded = false {
@@ -235,12 +236,13 @@ class BaseAssistantService: ObservableObject {
 
         dismissView?()
         stopRecording()
-        if keepChatHistory == false {
+        if let keepChatHistory {
+            forceSaveChatHistory = keepChatHistory
+        }
+        if forceSaveChatHistory == false {
             try? ChatHistorySupport.delete(chat.id)
-        } else if keepChatHistory == true {
-            saveChatHistory(force: true)
         } else {
-            saveChatHistory(force: false)
+            saveChatHistory()
         }
         speechRecognizer = nil
         endResponseBackgroundTask()
@@ -284,8 +286,8 @@ class BaseAssistantService: ObservableObject {
         }
     }
 
-    final func saveChatHistory(force: Bool = false) {
-        guard force || userSettings.chatHistoryEnabled,
+    final func saveChatHistory() {
+        guard forceSaveChatHistory ?? userSettings.chatHistoryEnabled,
             !chat.messages.isEmpty
         else { return }
 
