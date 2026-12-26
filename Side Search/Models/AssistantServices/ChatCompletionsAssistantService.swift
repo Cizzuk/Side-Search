@@ -18,14 +18,68 @@ class ChatCompletionsAssistantService: BaseAssistantService {
 
     private struct ChatMessage: Codable {
         let role: String
-        let content: String
+        var content: String?
+        var tool_calls: [ChatToolCall]? = nil
+        var tool_call_id: String? = nil
     }
 
-    private struct ChatRequest: Codable {
+    private struct ChatToolCall: Codable {
+        let id: String
+        let type: String
+        let function: ChatToolCallFunction
+    }
+
+    private struct ChatToolCallFunction: Codable {
+        let name: String
+        let arguments: String
+    }
+
+    private struct ChatTool: Encodable {
+        let type = "function"
+        let function: Function
+
+        struct Function: Encodable {
+            let name: String
+            let description: String
+            let parameters: Parameters
+        }
+
+        struct Parameters: Encodable {
+            let type = "object"
+            let properties: [String: Property]
+            let required: [String]
+        }
+
+        struct Property: Encodable {
+            let type = "string"
+            let description: String
+        }
+
+        static func function(
+            name: String,
+            description: String,
+            argument: String,
+            argumentDescription: String
+        ) -> ChatTool {
+            ChatTool(
+                function: Function(
+                    name: name,
+                    description: description,
+                    parameters: Parameters(
+                        properties: [argument: Property(description: argumentDescription)],
+                        required: [argument]
+                    )
+                )
+            )
+        }
+    }
+
+    private struct ChatRequest: Encodable {
         let model: String
         let messages: [ChatMessage]
         let stream: Bool
         let reasoning_effort: String
+        var tools: [ChatTool]? = nil
     }
 
     private struct ChatStreamResponse: Codable {
@@ -40,6 +94,21 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let content: String?
     }
 
+    private struct StreamTurnResult {
+        var text = ""
+        var thinking = ""
+        var toolCalls: [ChatToolCall] = []
+        var lastPayload = Data()
+        var httpErrorData: Data?
+        var streamError: Error?
+    }
+
+    private struct StreamToolCall {
+        var id = ""
+        var name = ""
+        var arguments = ""
+    }
+
     // MARK: - Chat History
 
     private var chatHistory: [ChatMessage] = []
@@ -51,6 +120,20 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         configuration.waitsForConnectivity = true
         return URLSession(configuration: configuration)
     }()
+
+    private static let searchTool = ChatTool.function(
+        name: "search",
+        description: "Search the web for current information.",
+        argument: "query",
+        argumentDescription: "Search query"
+    )
+
+    private static let fetchTool = ChatTool.function(
+        name: "fetch",
+        description: "Fetch the contents of a URL.",
+        argument: "url",
+        argumentDescription: "URL to fetch"
+    )
 
     // MARK: - Helper Methods
 
@@ -72,28 +155,104 @@ class ChatCompletionsAssistantService: BaseAssistantService {
             return
         }
 
+        var toolRound = 0
+
+        while true {
+            let turn = await streamTurn(url: url)
+
+            if let httpErrorData = turn.httpErrorData {
+                addChatCompletionsErrorMessage(from: httpErrorData)
+                return
+            }
+
+            if let streamError = turn.streamError {
+                addMessage(AssistantMessage(from: .system, content: streamError.localizedDescription))
+                return
+            }
+
+            if assistantModel.searXNGSearch || assistantModel.urlFetch, !turn.toolCalls.isEmpty {
+                toolRound += 1
+                if toolRound > 8 {
+                    addMessage(AssistantMessage(from: .system, content: "Too many tool requests"))
+                    return
+                }
+
+                chatHistory.append(
+                    ChatMessage(
+                        role: "assistant",
+                        content: turn.text.isEmpty ? nil : turn.text,
+                        tool_calls: turn.toolCalls
+                    )
+                )
+
+                for toolCall in turn.toolCalls {
+                    addMessage(
+                        AssistantMessage(
+                            from: .assistantToolCall,
+                            content: toolCallMessage(for: toolCall)
+                        )
+                    )
+                    chatHistory.append(
+                        ChatMessage(
+                            role: "tool",
+                            content: await runToolCall(toolCall),
+                            tool_call_id: toolCall.id
+                        )
+                    )
+                }
+                continue
+            }
+
+            guard !turn.text.isEmpty else {
+                addChatCompletionsErrorMessage(from: turn.lastPayload)
+                return
+            }
+
+            // Add assistant message to history
+            chatHistory.append(ChatMessage(role: "assistant", content: turn.text))
+            return
+        }
+    }
+
+    @MainActor
+    private func streamTurn(url: URL) async -> StreamTurnResult {
+        var result = StreamTurnResult()
+        let messageID = UUID()
+        let thinkingID = UUID()
+
         // Prepare request
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 60 * 10  // 10 mins
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if !apiKey.isEmpty {
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         }
 
         // Create request body
-        let chatRequest = ChatRequest(
+        var chatRequest = ChatRequest(
             model: assistantModel.model,
             messages: chatHistory,
             stream: true,
             reasoning_effort: assistantModel.reasoningEffort.rawValue
         )
+        var tools: [ChatTool] = []
+        if assistantModel.searXNGSearch {
+            tools.append(Self.searchTool)
+        }
+        if assistantModel.urlFetch {
+            tools.append(Self.fetchTool)
+        }
+        if !tools.isEmpty {
+            chatRequest.tools = tools
+        }
 
         do {
             request.httpBody = try JSONEncoder().encode(chatRequest)
         } catch {
-            addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
-            return
+            result.streamError = error
+            return result
         }
 
         // Send streaming request
@@ -102,23 +261,18 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         do {
             (bytes, urlResponse) = try await Self.urlSession.bytes(for: request)
         } catch {
-            addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
-            return
+            result.streamError = error
+            return result
         }
 
         if let httpResponse = urlResponse as? HTTPURLResponse,
             !(200...299).contains(httpResponse.statusCode)
         {
-            let data = await readAllBytes(bytes)
-            addChatCompletionsErrorMessage(from: data)
-            return
+            result.httpErrorData = await readAllBytes(bytes)
+            return result
         }
 
-        let messageID = UUID()
-        var text = ""
-        let thinkingID = UUID()
-        var thinking = ""
-        var lastPayload = Data()
+        var toolCallParts: [Int: StreamToolCall] = [:]
 
         do {
             for try await line in bytes.lines {
@@ -132,15 +286,16 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                     let data = payload.data(using: .utf8)
                 else { continue }
 
-                lastPayload = data
+                result.lastPayload = data
+                applyToolCallDeltas(from: data, into: &toolCallParts)
 
                 if let thinkingDelta = chatCompletionsThinkingDelta(from: data) {
-                    thinking += thinkingDelta
+                    result.thinking += thinkingDelta
                     addMessage(
                         AssistantMessage(
                             id: thinkingID,
                             from: .assistantThinking,
-                            content: thinking
+                            content: result.thinking
                         ),
                         persist: false
                     )
@@ -151,71 +306,118 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                     !content.isEmpty
                 else { continue }
 
-                text += content
+                result.text += content
                 addMessage(
                     AssistantMessage(
                         id: messageID,
                         from: .assistant,
-                        content: text
+                        content: result.text
                     ),
                     persist: false
                 )
             }
         } catch {
-            if !thinking.isEmpty {
-                addMessage(
-                    AssistantMessage(
-                        id: thinkingID,
-                        from: .assistantThinking,
-                        content: thinking
-                    )
-                )
-            }
-            if !text.isEmpty {
-                addMessage(
-                    AssistantMessage(
-                        id: messageID,
-                        from: .assistant,
-                        content: text
-                    )
-                )
-            }
-            addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
-            return
+            result.streamError = error
         }
 
-        guard !text.isEmpty else {
-            if !thinking.isEmpty {
-                addMessage(
-                    AssistantMessage(
-                        id: thinkingID,
-                        from: .assistantThinking,
-                        content: thinking
-                    )
-                )
+        result.toolCalls = toolCallParts.keys.sorted().compactMap { index in
+            guard let part = toolCallParts[index], !part.name.isEmpty || !part.arguments.isEmpty else {
+                return nil
             }
-            addChatCompletionsErrorMessage(from: lastPayload)
-            return
+            return ChatToolCall(
+                id: part.id.isEmpty ? UUID().uuidString : part.id,
+                type: "function",
+                function: ChatToolCallFunction(
+                    name: part.name,
+                    arguments: part.arguments
+                )
+            )
         }
 
-        // Add assistant message to history
-        chatHistory.append(ChatMessage(role: "assistant", content: text))
-        if !thinking.isEmpty {
+        if !result.thinking.isEmpty {
             addMessage(
                 AssistantMessage(
                     id: thinkingID,
                     from: .assistantThinking,
-                    content: thinking
+                    content: result.thinking
                 )
             )
         }
-        addMessage(
-            AssistantMessage(
-                id: messageID,
-                from: .assistant,
-                content: text
+        if !result.text.isEmpty {
+            addMessage(
+                AssistantMessage(
+                    id: messageID,
+                    from: .assistant,
+                    content: result.text
+                )
             )
-        )
+        }
+        return result
+    }
+
+    private func applyToolCallDeltas(
+        from data: Data,
+        into toolCallParts: inout [Int: StreamToolCall]
+    ) {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let choice = (json["choices"] as? [[String: Any]])?.first
+        else { return }
+
+        let deltaCalls = (choice["delta"] as? [String: Any])?["tool_calls"] as? [[String: Any]]
+        let messageCalls = (choice["message"] as? [String: Any])?["tool_calls"] as? [[String: Any]]
+        guard let rawToolCalls = deltaCalls ?? messageCalls else { return }
+
+        // Parse tool calls
+        for item in rawToolCalls {
+            let index = item["index"] as? Int ?? 0
+            var current = toolCallParts[index] ?? StreamToolCall()
+
+            if let id = item["id"] as? String, !id.isEmpty {
+                current.id = id
+            }
+
+            if let function = item["function"] as? [String: Any] {
+                if let name = function["name"] as? String, !name.isEmpty {
+                    current.name = name
+                }
+                if let arguments = function["arguments"] as? String, !arguments.isEmpty {
+                    if deltaCalls == nil {
+                        current.arguments = arguments
+                    } else {
+                        current.arguments += arguments
+                    }
+                }
+            }
+            toolCallParts[index] = current
+        }
+    }
+
+    private func toolCallMessage(for toolCall: ChatToolCall) -> String {
+        let name = toolCall.function.name.isEmpty ? "tool" : toolCall.function.name
+        let argumentKey = name == "fetch" ? "url" : "query"
+        return "\(name.capitalized) \(toolArgument(argumentKey, from: toolCall.function.arguments))"
+    }
+
+    private func runToolCall(_ toolCall: ChatToolCall) async -> String {
+        if toolCall.function.name == "fetch" {
+            guard assistantModel.urlFetch else { return "Fetch is disabled" }
+            return await FetchToolSupport.fetchForTool(
+                urlString: toolArgument("url", from: toolCall.function.arguments)
+            )
+        }
+        guard assistantModel.searXNGSearch else { return "Search is disabled" }
+        return await SearXNGSupport.searchForTool(query: toolArgument("query", from: toolCall.function.arguments))
+    }
+
+    private func toolArgument(_ key: String, from arguments: String) -> String {
+        guard let data = arguments.data(using: .utf8),
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let value = json[key] as? String,
+            !value.isEmpty
+        else {
+            return arguments
+        }
+        return value
     }
 
     private func chatCompletionsThinkingDelta(from data: Data) -> String? {
@@ -269,11 +471,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 role = "user"
             case .assistant:
                 role = "assistant"
-            case .assistantThinking:
-                return nil
-            case .system:
-                return nil
-            case .unknown:
+            case .assistantThinking, .assistantToolCall, .system, .unknown:
                 return nil
             }
 

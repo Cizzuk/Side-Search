@@ -258,11 +258,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
                 role = "user"
             case .assistant:
                 role = "model"
-            case .assistantThinking:
-                return nil
-            case .system:
-                return nil
-            case .unknown:
+            case .assistantThinking, .assistantToolCall, .system, .unknown:
                 return nil
             }
 

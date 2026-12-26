@@ -14,18 +14,64 @@ class AppleFoundationAssistantService: BaseAssistantService {
 
     private var assistantModel = AppleFoundationAssistantModel.load()
 
-    lazy private var session: LanguageModelSession = {
-        if assistantModel.customInstructions.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return LanguageModelSession(model: assistantModel.modelType.model)
-        } else {
-            return LanguageModelSession(
-                model: assistantModel.modelType.model,
-                instructions: assistantModel.customInstructions
-            )
-        }
-    }()
+    lazy private var session: LanguageModelSession = makeSession()
 
     // MARK: - Helper Methods
+
+    private func makeTools() -> [any Tool] {
+        var tools: [any Tool] = []
+        if assistantModel.searXNGSearch {
+            tools.append(
+                SearXNGSearchTool { [weak self] content in
+                    self?.addMessage(AssistantMessage(from: .assistantToolCall, content: content))
+                }
+            )
+        }
+        if assistantModel.urlFetch {
+            tools.append(
+                FetchURLTool { [weak self] content in
+                    self?.addMessage(AssistantMessage(from: .assistantToolCall, content: content))
+                }
+            )
+        }
+        return tools
+    }
+
+    private func makeInstructions() -> String? {
+        var parts: [String] = []
+        let customInstructions = assistantModel.customInstructions.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !customInstructions.isEmpty {
+            parts.append(customInstructions)
+        }
+
+        var hints: [String] = []
+        if assistantModel.searXNGSearch {
+            hints.append("Use the search tool when you need current information from the web.")
+        }
+        if assistantModel.urlFetch {
+            hints.append("Use the fetch tool to get the contents of a URL.")
+        }
+        if !hints.isEmpty {
+            parts.append(hints.joined(separator: " "))
+        }
+
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+    }
+
+    private func makeSession(transcript: Transcript? = nil) -> LanguageModelSession {
+        if let transcript {
+            return LanguageModelSession(
+                model: assistantModel.modelType.model,
+                tools: makeTools(),
+                transcript: transcript
+            )
+        }
+        return LanguageModelSession(
+            model: assistantModel.modelType.model,
+            tools: makeTools(),
+            instructions: makeInstructions()
+        )
+    }
 
     @MainActor
     func generate(prompt: String) async throws -> AssistantMessage {
@@ -44,13 +90,48 @@ class AppleFoundationAssistantService: BaseAssistantService {
 
         let messageID = UUID()
         var content = ""
+        var thinkingIDs: [String: UUID] = [:]
+        var thinkingContents: [UUID: String] = [:]
+        let existingReasoningIDs = Set(session.transcript.compactMap { entry -> String? in
+            if case .reasoning(let reasoning) = entry {
+                return reasoning.id
+            }
+            return nil
+        })
+
         for try await snapshot in stream {
+            for entry in snapshot.transcriptEntries {
+                guard case .reasoning(let reasoning) = entry,
+                    !existingReasoningIDs.contains(reasoning.id)
+                else { continue }
+
+                let thinking = reasoning.segments.compactMap { segment -> String? in
+                    if case .text(let text) = segment {
+                        return text.content
+                    }
+                    return nil
+                }.joined()
+                guard !thinking.isEmpty else { continue }
+
+                let thinkingID = thinkingIDs[reasoning.id] ?? UUID()
+                thinkingIDs[reasoning.id] = thinkingID
+                thinkingContents[thinkingID] = thinking
+                addMessage(
+                    AssistantMessage(id: thinkingID, from: .assistantThinking, content: thinking),
+                    persist: false
+                )
+            }
+
             content = snapshot.content
             guard !content.isEmpty else { continue }
             addMessage(
                 AssistantMessage(id: messageID, from: .assistant, content: content),
                 persist: false
             )
+        }
+
+        for (thinkingID, thinking) in thinkingContents {
+            addMessage(AssistantMessage(id: thinkingID, from: .assistantThinking, content: thinking))
         }
 
         return AssistantMessage(id: messageID, from: .assistant, content: content)
@@ -72,19 +153,12 @@ class AppleFoundationAssistantService: BaseAssistantService {
             case .assistant:
                 let response = Transcript.Response(assetIDs: [], segments: [.text(textSegment)])
                 return Transcript.Entry.response(response)
-            case .assistantThinking:
-                return nil
-            case .system:
-                return nil
-            case .unknown:
+            case .assistantThinking, .assistantToolCall, .system, .unknown:
                 return nil
             }
         }
 
-        session = LanguageModelSession(
-            model: assistantModel.modelType.model,
-            transcript: Transcript(entries: entries)
-        )
+        session = makeSession(transcript: Transcript(entries: entries))
     }
 
     override func processInput() {
@@ -125,5 +199,41 @@ class AppleFoundationAssistantService: BaseAssistantService {
                 self.resumeRecognize()
             }
         }
+    }
+}
+
+private struct SearXNGSearchTool: Tool {
+    let name = "search"
+    let description = "Search the web for current information."
+    let onCall: @MainActor (String) -> Void
+
+    @Generable
+    struct Arguments {
+        var query: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        await MainActor.run {
+            onCall("Search \(arguments.query)")
+        }
+        return await SearXNGSupport.searchForTool(query: arguments.query)
+    }
+}
+
+private struct FetchURLTool: Tool {
+    let name = "fetch"
+    let description = "Fetch the contents of a URL."
+    let onCall: @MainActor (String) -> Void
+
+    @Generable
+    struct Arguments {
+        var url: String
+    }
+
+    func call(arguments: Arguments) async throws -> String {
+        await MainActor.run {
+            onCall("Fetch \(arguments.url)")
+        }
+        return await FetchToolSupport.fetchForTool(urlString: arguments.url)
     }
 }

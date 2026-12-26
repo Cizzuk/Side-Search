@@ -35,6 +35,9 @@ struct MessagesView: View {
         if message.from == .assistantThinking {
             ThinkingMessageView(content: message.content, isThinking: isThinking)
                 .id(message.id)
+        } else if message.from == .assistantToolCall {
+            ToolCallMessageView(content: message.content)
+                .id(message.id)
         } else {
             VStack(alignment: .leading) {
                 HStack {
@@ -181,5 +184,19 @@ struct ThinkingMessageView: View {
                 isExpanded = false
             }
         }
+    }
+}
+
+struct ToolCallMessageView: View {
+    var content: String
+
+    var body: some View {
+        HStack(alignment: .top) {
+            Text("Tool Call")
+            Text(content)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

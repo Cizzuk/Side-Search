@@ -63,6 +63,16 @@
         }
       }
     },
+    "Allow fetching Web Contents" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webコンテンツの取得を許可"
+          }
+        }
+      }
+    },
     "Allow in Settings" : {
       "localizations" : {
         "ja" : {
@@ -79,6 +89,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知を許可する"
+          }
+        }
+      }
+    },
+    "Allow Search with SearXNG" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SearXNGで検索を許可"
           }
         }
       }
@@ -209,6 +229,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バックグラウンドのヒント"
+          }
+        }
+      }
+    },
+    "Bearer Token" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearerトークン"
           }
         }
       }
@@ -1347,6 +1377,9 @@
         }
       }
     },
+    "SearXNG" : {
+      "shouldTranslate" : false
+    },
     "Select a model" : {
       "localizations" : {
         "ja" : {
@@ -1720,6 +1753,16 @@
         }
       }
     },
+    "The SearXNG instance must allow JSON search results. Leave the Bearer Token blank if it is not required." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SearXNGインスタンスでJSON形式の検索結果が許可されている必要があります。Bearerトークンが不要な場合は空のままにしてください。"
+          }
+        }
+      }
+    },
     "Thinking..." : {
       "localizations" : {
         "ja" : {
@@ -1812,12 +1855,12 @@
         }
       }
     },
-    "This is an assistant that can converse using Foundation Models provided by Apple. To use it, Apple Intelligence must be available on your device. This assistant cannot search the internet." : {
+    "This is an assistant that can converse using Foundation Models provided by Apple. To use it, Apple Intelligence must be available on your device." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appleの提供するFoundation Modelsを使用して会話を行うことができるアシスタントです。使用するにはデバイスでApple Intelligenceが利用可能である必要があります。このアシスタントではインターネット上を検索することはできません。"
+            "value" : "Appleの提供するFoundation Modelsを使用して会話を行うことができるアシスタントです。使用するにはデバイスでApple Intelligenceが利用可能である必要があります。"
           }
         }
       }
@@ -1848,6 +1891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "思考しました"
+          }
+        }
+      }
+    },
+    "Tool Call" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツール呼び出し"
           }
         }
       }

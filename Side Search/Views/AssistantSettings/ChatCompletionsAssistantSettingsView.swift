@@ -85,6 +85,13 @@ struct ChatCompletionsAssistantSettingsView: View {
             } header: {
                 Text("Model")
             }
+
+            SearXNGSearchSettingsSection(isEnabled: $assistantModel.searXNGSearch)
+
+            Section {
+                Toggle("Allow fetching Web Contents", isOn: $assistantModel.urlFetch)
+                    .tint(.dropblue)
+            }
         }
         .onChange(of: assistantModel) {
             saveSettings()

@@ -17,6 +17,8 @@ struct ChatCompletionsAssistantModel: AssistantModel, MergeCodable {
     var endpoint: String = ""
     var model: String = ""
     var reasoningEffort: ReasoningEffort = .default
+    var searXNGSearch: Bool = false
+    var urlFetch: Bool = false
 
     static func load() -> Self {
         guard let rawData = UserDefaults.standard.data(forKey: Self.userDefaultsKey) else { return Self() }
@@ -72,6 +74,7 @@ extension ChatCompletionsAssistantModel {
         }
 
         var request = URLRequest(url: url)
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let apiKey = loadAPIKey()
         if !apiKey.isEmpty {
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")

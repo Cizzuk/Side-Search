@@ -8,6 +8,7 @@
 import Foundation
 
 let GroupUserDefaults = UserDefaults(suiteName: "group.net.cizzuk.sidesearch")!
+let userAgent = "SideSearch/\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "N/A")"
 
 extension Notification.Name {
     static let assistantDidActivate = Notification.Name("assistantDidActivate")
