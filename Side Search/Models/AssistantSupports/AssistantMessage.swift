@@ -14,6 +14,7 @@ struct AssistantMessage: Identifiable, Codable {
     enum From: Codable, Equatable {
         case user
         case assistant
+        case assistantThinking
         case system
         case unknown
 
@@ -23,6 +24,8 @@ struct AssistantMessage: Identifiable, Codable {
                 return "You"
             case .assistant:
                 return "Assistant"
+            case .assistantThinking:
+                return "Assistant Thinking"
             case .system:
                 return "System"
             case .unknown:
@@ -40,58 +43,4 @@ struct AssistantMessage: Identifiable, Codable {
     var from: From
     var content: String
     var sources: [Source] = []
-}
-
-extension AssistantMessage.From {
-    func toSBMessageFrom() -> SBMessage.From {
-        switch self {
-        case .user:
-            return .user
-        case .assistant:
-            return .assistant
-        case .system:
-            return .system
-        case .unknown:
-            return .unknown
-        }
-    }
-
-    static func fromSBMessageFrom(_ sbFrom: SBMessage.From) -> AssistantMessage.From {
-        switch sbFrom {
-        case .user:
-            return .user
-        case .assistant:
-            return .assistant
-        case .system:
-            return .system
-        case .unknown:
-            return .unknown
-        }
-    }
-}
-
-extension AssistantMessage {
-    func toSBMessage() -> SBMessage {
-        SBMessage(
-            id: id,
-            from: from.toSBMessageFrom(),
-            content: content,
-            sources: sources.isEmpty
-                ? nil
-                : sources.map { source in
-                    SBMessage.Source(title: source.title, url: source.url)
-                }
-        )
-    }
-
-    static func fromSBMessage(_ sbMessage: SBMessage) -> AssistantMessage {
-        AssistantMessage(
-            id: sbMessage.id,
-            from: AssistantMessage.From.fromSBMessageFrom(sbMessage.from),
-            content: sbMessage.content,
-            sources: (sbMessage.sources ?? []).map { source in
-                AssistantMessage.Source(title: source.title, url: source.url)
-            }
-        )
-    }
 }

@@ -72,6 +72,8 @@ class AppleFoundationAssistantService: BaseAssistantService {
             case .assistant:
                 let response = Transcript.Response(assetIDs: [], segments: [.text(textSegment)])
                 return Transcript.Entry.response(response)
+            case .assistantThinking:
+                return nil
             case .system:
                 return nil
             case .unknown:

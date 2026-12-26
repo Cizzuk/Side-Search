@@ -204,6 +204,8 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 role = "user"
             case .assistant:
                 role = "assistant"
+            case .assistantThinking:
+                return nil
             case .system:
                 return nil
             case .unknown:
