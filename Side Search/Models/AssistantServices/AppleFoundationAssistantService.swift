@@ -247,6 +247,6 @@ private struct FetchURLTool: Tool {
         await MainActor.run {
             onCall("Fetch \(arguments.url)")
         }
-        return await FetchToolSupport.fetchForTool(urlString: arguments.url)
+        return await FetchToolSupport.fetchForTool(urlString: arguments.url, maxBytes: 8_000)
     }
 }
