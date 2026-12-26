@@ -47,6 +47,12 @@ struct AssistantView: View {
                     .padding(.top, 10)
                     .padding(.bottom, 0)
             }
+            .defaultScrollAnchor(.bottom, for: .initialOffset)
+            .onAppear {
+                Task { @MainActor in
+                    proxy.scrollTo("scrollAnchor", anchor: .bottom)
+                }
+            }
             .onChange(of: vm.inputText) {
                 if vm.isRecording {
                     withAnimation {
