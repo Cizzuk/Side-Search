@@ -67,6 +67,9 @@ struct MainView: View {
                     NavigationLink(value: MainViewModel.Route.help) {
                         Label("Help", systemImage: "questionmark.circle")
                     }
+                    if !DeclaredAgeRangeSupport.isAdult {
+                        DeclaredAgeRangeSupport.DeclaredAgeRangeRecheckButton()
+                    }
                 }
 
                 Section("Assistants") {

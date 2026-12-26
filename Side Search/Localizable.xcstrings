@@ -343,6 +343,16 @@
         }
       }
     },
+    "Check Age Range" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年齢範囲を確認"
+          }
+        }
+      }
+    },
     "Check pricing and available models..." : {
       "localizations" : {
         "ja" : {
