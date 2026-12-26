@@ -53,7 +53,7 @@ extension ChatCompletionsAssistantModel {
     }
 
     enum ReasoningEffort: String, CaseIterable, Identifiable, Codable {
-        case none, minimal, low, medium, high, xhigh, max
+        case unset, none, minimal, low, medium, high, xhigh, max
 
         var id: String { self.rawValue }
         static var `default` = Self.high

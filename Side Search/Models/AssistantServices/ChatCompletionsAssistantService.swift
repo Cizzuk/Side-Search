@@ -87,7 +87,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let model: String
         let messages: [ChatMessage]
         let stream: Bool
-        let reasoning_effort: String
+        let reasoning_effort: String?
         var tools: [ChatTool]? = nil
     }
 
@@ -249,7 +249,12 @@ class ChatCompletionsAssistantService: BaseAssistantService {
             model: assistantModel.model,
             messages: chatHistory,
             stream: true,
-            reasoning_effort: assistantModel.reasoningEffort.rawValue
+            reasoning_effort: {
+                if assistantModel.reasoningEffort == .unset {
+                    return nil
+                }
+                return assistantModel.reasoningEffort.rawValue
+            }()
         )
         var tools: [ChatTool] = []
         tools.append(Self.timeTool)
