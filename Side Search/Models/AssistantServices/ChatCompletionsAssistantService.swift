@@ -58,16 +58,25 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         static func function(
             name: String,
             description: String,
-            argument: String,
-            argumentDescription: String
+            argument: String? = nil,
+            argumentDescription: String = ""
         ) -> ChatTool {
-            ChatTool(
+            let properties: [String: Property]
+            let required: [String]
+            if let argument, !argument.isEmpty {
+                properties = [argument: Property(description: argumentDescription)]
+                required = [argument]
+            } else {
+                properties = [:]
+                required = []
+            }
+            return ChatTool(
                 function: Function(
                     name: name,
                     description: description,
                     parameters: Parameters(
-                        properties: [argument: Property(description: argumentDescription)],
-                        required: [argument]
+                        properties: properties,
+                        required: required
                     )
                 )
             )
@@ -123,9 +132,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
 
     private static let timeTool: ChatTool = ChatTool.function(
         name: "time",
-        description: "Get the current date and time.",
-        argument: "",
-        argumentDescription: ""
+        description: "Get the current date and time."
     )
 
     private static let searchTool = ChatTool.function(
@@ -177,7 +184,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 return
             }
 
-            if assistantModel.searXNGSearch || assistantModel.urlFetch, !turn.toolCalls.isEmpty {
+            if !turn.toolCalls.isEmpty {
                 toolRound += 1
                 if toolRound > 8 {
                     addMessage(AssistantMessage(from: .system, content: "Too many tool requests"))
@@ -399,9 +406,18 @@ class ChatCompletionsAssistantService: BaseAssistantService {
     }
 
     private func toolCallMessage(for toolCall: ChatToolCall) -> String {
-        let name = toolCall.function.name.isEmpty ? "tool" : toolCall.function.name
-        let argumentKey = name == "fetch" ? "url" : "query"
-        return "\(name.capitalized) \(toolArgument(argumentKey, from: toolCall.function.arguments))"
+        switch toolCall.function.name {
+        case "time":
+            return "Time"
+        case "search":
+            return "Search \(toolArgument("query", from: toolCall.function.arguments))"
+        case "fetch":
+            return "Fetch \(toolArgument("url", from: toolCall.function.arguments))"
+        case "":
+            return "Unknown Tool"
+        default:
+            return toolCall.function.name.capitalized
+        }
     }
 
     private func runToolCall(_ toolCall: ChatToolCall) async -> String {
