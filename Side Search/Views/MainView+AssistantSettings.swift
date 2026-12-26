@@ -14,6 +14,29 @@ extension MainView {
     @ViewBuilder
     func AssistantSettings() -> some View {
         List {
+            // MARK: - Assistant Description
+            Section {
+                let assistant = userSettings.currentAssistant
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center) {
+                        Text(assistant.displayName)
+                            .font(.title3)
+                            .bold()
+
+                        Spacer()
+
+                        assistant.DescriptionProviderType.assistantImage
+                            .font(.title3)
+                            .foregroundStyle(assistant.DescriptionProviderType.assistantShapeStyle)
+                    }
+
+                    Text(assistant.DescriptionProviderType.assistantDescription)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+
             // MARK: Assistant Settings
             AnyView(userSettings.currentAssistant.makeSettingsView())
 

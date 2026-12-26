@@ -25,28 +25,21 @@ struct MainView: View {
     @ViewBuilder
     func AssistantListRow(type: AssistantType) -> some View {
         let isSelected = userSettings.currentAssistant == type
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                Text(type.displayName)
+        HStack(alignment: .top) {
+            Text(type.displayName)
+                .font(.title3)
+                .bold(isSelected)
+
+            Spacer()
+
+            if horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings {
+                type.DescriptionProviderType.assistantImage
                     .font(.title3)
-                    .bold(isSelected)
-
-                Spacer()
-
-                if horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings {
-                    type.DescriptionProviderType.assistantImage
-                        .font(.title3)
-                } else {
-                    type.DescriptionProviderType.assistantImage
-                        .font(.title3)
-                        .foregroundStyle(type.DescriptionProviderType.assistantShapeStyle)
-                }
+            } else {
+                type.DescriptionProviderType.assistantImage
+                    .font(.title3)
+                    .foregroundStyle(type.DescriptionProviderType.assistantShapeStyle)
             }
-
-            Text(type.DescriptionProviderType.assistantDescription)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint(type.DescriptionProviderType.assistantDescription)
