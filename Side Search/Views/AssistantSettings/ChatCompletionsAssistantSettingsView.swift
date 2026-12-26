@@ -15,6 +15,7 @@ struct ChatCompletionsAssistantSettingsView: View {
     @State private var availableModels: [String] = ChatCompletionsAssistantModel.availableModels
     @State private var modelSelection: String = ""
     @State private var usesCustomModel = false
+    @FocusState private var isEndpointFocused: Bool
 
     var body: some View {
         Group {
@@ -26,10 +27,15 @@ struct ChatCompletionsAssistantSettingsView: View {
                     .textInputAutocapitalization(.never)
                     .environment(\.layoutDirection, .leftToRight)
                     .submitLabel(.done)
+                    .focused($isEndpointFocused)
+                    .onSubmit {
+                        isEndpointFocused = false
+                    }
             } header: {
                 Text("Endpoint URL")
             }
-            .onChange(of: assistantModel.endpoint) {
+            .onChange(of: isEndpointFocused) {
+                guard !isEndpointFocused else { return }
                 Task { await updateAvailableModels() }
             }
 
