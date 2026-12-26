@@ -39,23 +39,33 @@ class AppleFoundationAssistantService: BaseAssistantService {
 
     private func makeInstructions() -> String? {
         var parts: [String] = []
+
         let customInstructions = assistantModel.customInstructions.trimmingCharacters(in: .whitespacesAndNewlines)
         if !customInstructions.isEmpty {
             parts.append(customInstructions)
         }
 
         var hints: [String] = []
+
+        // Current date & time
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateStyle = .long
+        formatter.timeStyle = .medium
+        let currentTimeString = formatter.string(from: Date())
+        hints.append("Current date and time is \(currentTimeString).")
+
+        // Tools
         if assistantModel.searXNGSearch {
             hints.append("Use the search tool when you need current information from the web.")
         }
         if assistantModel.urlFetch {
             hints.append("Use the fetch tool to get the contents of a URL.")
         }
-        if !hints.isEmpty {
-            parts.append(hints.joined(separator: " "))
-        }
 
-        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+        parts.append(hints.joined(separator: " "))
+
+        return parts.joined(separator: "\n\n")
     }
 
     private func makeSession(transcript: Transcript? = nil) -> LanguageModelSession {
@@ -92,12 +102,13 @@ class AppleFoundationAssistantService: BaseAssistantService {
         var content = ""
         var thinkingIDs: [String: UUID] = [:]
         var thinkingContents: [UUID: String] = [:]
-        let existingReasoningIDs = Set(session.transcript.compactMap { entry -> String? in
-            if case .reasoning(let reasoning) = entry {
-                return reasoning.id
-            }
-            return nil
-        })
+        let existingReasoningIDs = Set(
+            session.transcript.compactMap { entry -> String? in
+                if case .reasoning(let reasoning) = entry {
+                    return reasoning.id
+                }
+                return nil
+            })
 
         for try await snapshot in stream {
             for entry in snapshot.transcriptEntries {

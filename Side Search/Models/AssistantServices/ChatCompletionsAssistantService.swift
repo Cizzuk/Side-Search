@@ -121,6 +121,13 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         return URLSession(configuration: configuration)
     }()
 
+    private static let timeTool: ChatTool = ChatTool.function(
+        name: "time",
+        description: "Get the current date and time.",
+        argument: "",
+        argumentDescription: ""
+    )
+
     private static let searchTool = ChatTool.function(
         name: "search",
         description: "Search the web for current information.",
@@ -238,15 +245,14 @@ class ChatCompletionsAssistantService: BaseAssistantService {
             reasoning_effort: assistantModel.reasoningEffort.rawValue
         )
         var tools: [ChatTool] = []
+        tools.append(Self.timeTool)
         if assistantModel.searXNGSearch {
             tools.append(Self.searchTool)
         }
         if assistantModel.urlFetch {
             tools.append(Self.fetchTool)
         }
-        if !tools.isEmpty {
-            chatRequest.tools = tools
-        }
+        chatRequest.tools = tools
 
         do {
             request.httpBody = try JSONEncoder().encode(chatRequest)
@@ -399,14 +405,25 @@ class ChatCompletionsAssistantService: BaseAssistantService {
     }
 
     private func runToolCall(_ toolCall: ChatToolCall) async -> String {
+        if toolCall.function.name == "time" {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.calendar = Calendar(identifier: .iso8601)
+            formatter.timeZone = .current
+            formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssXXXXX"
+            return formatter.string(from: Date())
+        }
         if toolCall.function.name == "fetch" {
             guard assistantModel.urlFetch else { return "Fetch is disabled" }
             return await FetchToolSupport.fetchForTool(
                 urlString: toolArgument("url", from: toolCall.function.arguments)
             )
         }
-        guard assistantModel.searXNGSearch else { return "Search is disabled" }
-        return await SearXNGSupport.searchForTool(query: toolArgument("query", from: toolCall.function.arguments))
+        if toolCall.function.name == "search" {
+            guard assistantModel.searXNGSearch else { return "Search is disabled" }
+            return await SearXNGSupport.searchForTool(query: toolArgument("query", from: toolCall.function.arguments))
+        }
+        return "Unknown tool call"
     }
 
     private func toolArgument(_ key: String, from arguments: String) -> String {
