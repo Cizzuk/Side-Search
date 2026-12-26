@@ -20,6 +20,11 @@ class AppleFoundationAssistantService: BaseAssistantService {
 
     private func makeTools() -> [any Tool] {
         var tools: [any Tool] = []
+        tools.append(
+            TimeTool { [weak self] content in
+                self?.addMessage(AssistantMessage(from: .assistantToolCall, content: content))
+            }
+        )
         if assistantModel.searXNGSearch {
             tools.append(
                 SearXNGSearchTool { [weak self] content in
@@ -38,34 +43,11 @@ class AppleFoundationAssistantService: BaseAssistantService {
     }
 
     private func makeInstructions() -> String? {
-        var parts: [String] = []
-
         let customInstructions = assistantModel.customInstructions.trimmingCharacters(in: .whitespacesAndNewlines)
         if !customInstructions.isEmpty {
-            parts.append(customInstructions)
+            return customInstructions
         }
-
-        var hints: [String] = []
-
-        // Current date & time
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateStyle = .long
-        formatter.timeStyle = .medium
-        let currentTimeString = formatter.string(from: Date())
-        hints.append("Current date and time is \(currentTimeString).")
-
-        // Tools
-        if assistantModel.searXNGSearch {
-            hints.append("Use the search tool when you need current information from the web.")
-        }
-        if assistantModel.urlFetch {
-            hints.append("Use the fetch tool to get the contents of a URL.")
-        }
-
-        parts.append(hints.joined(separator: " "))
-
-        return parts.joined(separator: "\n\n")
+        return nil
     }
 
     private func makeSession(transcript: Transcript? = nil) -> LanguageModelSession {
@@ -210,6 +192,26 @@ class AppleFoundationAssistantService: BaseAssistantService {
                 self.resumeRecognize()
             }
         }
+    }
+}
+
+private struct TimeTool: Tool {
+    let name = "time"
+    let description = "Get the current date and time."
+    let onCall: @MainActor (String) -> Void
+
+    @Generable
+    struct Arguments {}
+
+    func call(arguments: Arguments) async throws -> String {
+        await MainActor.run {
+            onCall("Time")
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateStyle = .long
+        formatter.timeStyle = .medium
+        return formatter.string(from: Date())
     }
 }
 
