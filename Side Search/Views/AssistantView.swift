@@ -135,10 +135,16 @@ struct AssistantView: View {
                 MessagesView(
                     message: message,
                     openURL: { url in vm.openURL(url) },
+                    isThinking: vm.responseIsPreparing
+                        && message.from == .assistantThinking
+                        && vm.chat.messages.last?.id == message.id
                 )
             }
 
-            if vm.responseIsPreparing && vm.chat.messages.last?.from != .assistant {
+            if vm.responseIsPreparing
+                && vm.chat.messages.last?.from != .assistant
+                && vm.chat.messages.last?.from != .assistantThinking
+            {
                 HStack {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle())

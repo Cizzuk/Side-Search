@@ -107,6 +107,8 @@ class ChatCompletionsAssistantService: BaseAssistantService {
 
         let messageID = UUID()
         var text = ""
+        let thinkingID = UUID()
+        var thinking = ""
         var lastPayload = Data()
 
         do {
@@ -122,6 +124,18 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 else { continue }
 
                 lastPayload = data
+
+                if let thinkingDelta = chatCompletionsThinkingDelta(from: data) {
+                    thinking += thinkingDelta
+                    addMessage(
+                        AssistantMessage(
+                            id: thinkingID,
+                            from: .assistantThinking,
+                            content: thinking
+                        ),
+                        persist: false
+                    )
+                }
 
                 guard let response = try? JSONDecoder().decode(ChatStreamResponse.self, from: data),
                     let content = response.choices?.first?.delta?.content,
@@ -139,6 +153,15 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 )
             }
         } catch {
+            if !thinking.isEmpty {
+                addMessage(
+                    AssistantMessage(
+                        id: thinkingID,
+                        from: .assistantThinking,
+                        content: thinking
+                    )
+                )
+            }
             if !text.isEmpty {
                 addMessage(
                     AssistantMessage(
@@ -153,12 +176,30 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         }
 
         guard !text.isEmpty else {
+            if !thinking.isEmpty {
+                addMessage(
+                    AssistantMessage(
+                        id: thinkingID,
+                        from: .assistantThinking,
+                        content: thinking
+                    )
+                )
+            }
             addChatCompletionsErrorMessage(from: lastPayload)
             return
         }
 
         // Add assistant message to history
         chatHistory.append(ChatMessage(role: "assistant", content: text))
+        if !thinking.isEmpty {
+            addMessage(
+                AssistantMessage(
+                    id: thinkingID,
+                    from: .assistantThinking,
+                    content: thinking
+                )
+            )
+        }
         addMessage(
             AssistantMessage(
                 id: messageID,
@@ -166,6 +207,21 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 content: text
             )
         )
+    }
+
+    private func chatCompletionsThinkingDelta(from data: Data) -> String? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let choices = json["choices"] as? [[String: Any]],
+            let delta = choices.first?["delta"] as? [String: Any]
+        else { return nil }
+
+        if let reasoning = delta["reasoning_content"] as? String, !reasoning.isEmpty {
+            return reasoning
+        }
+        if let reasoning = delta["reasoning"] as? String, !reasoning.isEmpty {
+            return reasoning
+        }
+        return nil
     }
 
     private func readAllBytes(_ bytes: URLSession.AsyncBytes) async -> Data {

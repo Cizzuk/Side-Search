@@ -265,7 +265,7 @@ class BaseAssistantService: ObservableObject {
         saveChatHistory()
 
         // Send user notification
-        if message.from != .user && lastScenePhase != .active {
+        if message.from != .user && message.from != .assistantThinking && lastScenePhase != .active {
             Task {
                 if await UserNotificationSupport.requestAuthorization() {
                     await UserNotificationSupport.sendAssistantMessage(message: message)

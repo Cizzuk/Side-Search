@@ -25,7 +25,7 @@ struct AssistantMessage: Identifiable, Codable {
             case .assistant:
                 return "Assistant"
             case .assistantThinking:
-                return "Assistant Thinking"
+                return "Thought"
             case .system:
                 return "System"
             case .unknown:
