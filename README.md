@@ -23,7 +23,7 @@
 
 #### Apple Foundation Models
 
-Apple Intelligenceに対応しているデバイスで、プライバシー重視のモデルと会話をすることができます。
+Apple Intelligenceに対応しているデバイスで、プライバシー重視のモデルと会話をしたり、Web検索を頼むことができます。
 
 #### Claude API
 
@@ -33,9 +33,9 @@ Apple Intelligenceに対応しているデバイスで、プライバシー重�
 
 ご自身のAPIキーを使用して、Geminiと会話をしたり、Web検索を頼むことができます。
 
-#### Side Bridge
+#### Chat Completions
 
-より高度なユーザー向けに、[Side Bridge](https://cizz.uk/sidebridge)と呼ばれるエンドポイントを作成することで、任意のアシスタントを利用できます。
+AIアシスタントのサービスでよく利用されるChat Completionsと互換性のあるAPIを利用して、会話をしたりWeb検索を頼むことができます。
 
 ## ライセンス
 
