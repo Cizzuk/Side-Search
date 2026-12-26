@@ -28,23 +28,33 @@ struct MainView: View {
     func AssistantListRow(type: AssistantType) -> some View {
         let isSelected = userSettings.currentAssistant == type
         HStack(alignment: .center) {
-            Text(type.displayName)
-                .font(.title3)
-                .bold(isSelected)
+            Label {
+                Text(type.displayName)
+                    .bold(isSelected)
+                    .padding(.vertical, 10)
+            } icon: {
+                if horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings {
+                    type.DescriptionProviderType.assistantImage
+                } else {
+                    type.DescriptionProviderType.assistantImage
+                        .foregroundStyle(type.DescriptionProviderType.assistantShapeStyle)
+                }
+            }
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityHint(type.DescriptionProviderType.assistantDescription)
 
             Spacer()
 
-            if horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings {
-                type.DescriptionProviderType.assistantImage
-                    .font(.title3)
-            } else {
-                type.DescriptionProviderType.assistantImage
-                    .font(.title3)
-                    .foregroundStyle(type.DescriptionProviderType.assistantShapeStyle)
+            if isSelected {
+                Image(systemName: "checkmark")
+                    .bold()
+                    .foregroundStyle(
+                        horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings
+                            ? Color.primary
+                            : Color.accent
+                    )
             }
         }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityHint(type.DescriptionProviderType.assistantDescription)
     }
 
     var body: some View {
