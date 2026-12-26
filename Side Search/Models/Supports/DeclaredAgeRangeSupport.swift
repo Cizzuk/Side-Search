@@ -31,14 +31,18 @@ enum DeclaredAgeRangeSupport {
         @Environment(\.requestAgeRange) private var requestAgeRange
 
         var body: some View {
-            Button {
-                Task {
-                    await requestAndStoreAgeRange(requestAgeRange, force: true)
-                    UserSettings.shared.objectWillChange.send()
+            #if canImport(DeclaredAgeRange) && !os(visionOS)
+                Button {
+                    Task {
+                        await requestAndStoreAgeRange(requestAgeRange, force: true)
+                        UserSettings.shared.objectWillChange.send()
+                    }
+                } label: {
+                    Label("Check Age Range", systemImage: "figure.child.and.lock")
                 }
-            } label: {
-                Label("Check Age Range", systemImage: "figure.child.and.lock")
-            }
+            #else
+                EmptyView()
+            #endif
         }
     }
 }
@@ -84,7 +88,14 @@ extension View {
         }
 
         do {
-            guard try await AgeRangeService.shared.isEligibleForAgeFeatures else { return }
+            guard try await AgeRangeService.shared.isEligibleForAgeFeatures else {
+                if force {
+                    UserDefaults.standard.removeObject(forKey: "ageRange.lowerBound")
+                    UserDefaults.standard.removeObject(forKey: "ageRange.upperBound")
+                    UserDefaults.standard.removeObject(forKey: "ageRange.declaration")
+                }
+                return
+            }
 
             let response = try await requestAgeRange(ageGates: 13, 16, 18)
             switch response {
@@ -103,6 +114,8 @@ extension View {
                     UserDefaults.standard.set(String(describing: declaration), forKey: "ageRange.declaration")
                 }
             case .declinedSharing:
+                UserDefaults.standard.removeObject(forKey: "ageRange.lowerBound")
+                UserDefaults.standard.removeObject(forKey: "ageRange.upperBound")
                 UserDefaults.standard.set("declined", forKey: "ageRange.declaration")
             @unknown default:
                 break
