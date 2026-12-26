@@ -23,7 +23,7 @@
 
 #### Apple Foundation Models
 
-Apple Intelligenceに対応しているデバイスで、プライバシー重視のモデルと会話をしたり、Web検索を頼むことができます。
+Apple Intelligenceに対応しているデバイスでプライバシー重視のモデルと、会話をしたりWeb検索を頼むことができます。
 
 #### Claude API
 
