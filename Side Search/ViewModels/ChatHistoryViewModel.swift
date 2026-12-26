@@ -18,21 +18,27 @@ class ChatHistoryViewModel: ObservableObject {
         didSet { updateSearch() }
     }
 
+    var observers: [NSObjectProtocol] = []
+
     init() {
-        NotificationCenter.default.addObserver(
-            forName: .assistantDidEnd,
-            object: nil,
-            queue: .main
-        ) {
-            [weak self] _ in
-            self?.loadChats()
-        }
+        observers.append(
+            NotificationCenter.default.addObserver(
+                forName: .assistantDidEnd,
+                object: nil,
+                queue: .main
+            ) {
+                [weak self] _ in
+                self?.loadChats()
+            }
+        )
 
         loadChats()
     }
 
     deinit {
-        NotificationCenter.default.removeObserver(self)
+        for observer in observers {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     func loadChats() {
