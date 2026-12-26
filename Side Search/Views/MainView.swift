@@ -27,13 +27,14 @@ struct MainView: View {
     @ViewBuilder
     func AssistantListRow(type: AssistantType) -> some View {
         let isSelected = userSettings.currentAssistant == type
+        let isFocusedAndRegular = horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings
         HStack(alignment: .center) {
             Label {
                 Text(type.displayName)
                     .bold(isSelected)
                     .padding(.vertical, 10)
             } icon: {
-                if horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings {
+                if isFocusedAndRegular {
                     type.DescriptionProviderType.assistantImage
                 } else {
                     type.DescriptionProviderType.assistantImage
@@ -46,13 +47,14 @@ struct MainView: View {
             Spacer()
 
             if isSelected {
-                Image(systemName: "checkmark")
-                    .bold()
-                    .foregroundStyle(
-                        horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings
-                            ? Color.primary
-                            : Color.accent
-                    )
+                if isFocusedAndRegular {
+                    Image(systemName: "checkmark")
+                        .bold()
+                } else {
+                    Image(systemName: "checkmark")
+                        .bold()
+                        .foregroundStyle(Color.accent)
+                }
             }
         }
     }
