@@ -163,7 +163,9 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         }
 
         guard !endpoint.isEmpty,
-            let url = URL(string: endpoint + "/chat/completions")
+            let url = URL(string: endpoint + "/chat/completions"),
+            let scheme = url.scheme?.lowercased(),
+            scheme == "http" || scheme == "https"
         else {
             addMessage(AssistantMessage(from: .system, content: "Invalid URL"))
             return

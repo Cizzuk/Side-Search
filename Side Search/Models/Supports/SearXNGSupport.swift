@@ -62,7 +62,9 @@ struct SearXNGSupport {
         }
 
         guard !address.isEmpty,
-            var components = URLComponents(string: address + "/search")
+            var components = URLComponents(string: address + "/search"),
+            let scheme = components.scheme?.lowercased(),
+            scheme == "http" || scheme == "https"
         else {
             throw SearchError.invalidAddress
         }

@@ -67,7 +67,9 @@ extension ChatCompletionsAssistantModel {
         }
 
         guard !endpoint.isEmpty,
-            let url = URL(string: endpoint + "/models")
+            let url = URL(string: endpoint + "/models"),
+            let scheme = url.scheme?.lowercased(),
+            scheme == "http" || scheme == "https"
         else {
             availableModels = []
             return
