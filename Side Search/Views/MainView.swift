@@ -131,7 +131,7 @@ struct MainView: View {
                     .ignoresSafeArea()
             }
         }
-        // MARK: - Temporary Screen Curtain
+        .requestDeclaredAgeRangeIfNeeded()
         .temporaryScreenCurtain(isPresented: $vm.showTmpCurtain)
     }
 }
