@@ -28,10 +28,12 @@ enum DeclaredAgeRangeSupport {
     }
 
     struct DeclaredAgeRangeRecheckButton: View {
-        @Environment(\.requestAgeRange) private var requestAgeRange
+        #if canImport(DeclaredAgeRange) && !os(visionOS)
+            @Environment(\.requestAgeRange) private var requestAgeRange
+        #endif
 
         var body: some View {
-            #if canImport(DeclaredAgeRange) && !os(visionOS)
+            #if canImport(DeclaredAgeRange) && !os(visionOS) && !os(visionOS)
                 Button {
                     Task {
                         await requestAndStoreAgeRange(requestAgeRange, force: true)
