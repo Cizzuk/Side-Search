@@ -49,6 +49,7 @@ class BaseAssistantService: ObservableObject {
         didSet {
             updateLiveActivityStatus()
             updateResponseBackgroundTask()
+            updateIdleTimerDisabled()
         }
     }
 
@@ -382,7 +383,9 @@ class BaseAssistantService: ObservableObject {
     }
 
     private final func updateIdleTimerDisabled() {
-        if isRecognizing {
+        if isDismissed {
+            UIApplication.shared.isIdleTimerDisabled = false
+        } else if isRecognizing || responseIsPreparing {
             UIApplication.shared.isIdleTimerDisabled = true
         } else {
             UIApplication.shared.isIdleTimerDisabled = false
