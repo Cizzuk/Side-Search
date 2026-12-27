@@ -119,7 +119,7 @@ struct AssistantView: View {
         .onChange(of: scenePhase) { vm.scenePhaseUpdate(scenePhase) }
         .onChange(of: vm.responseIsPreparing) { wasPreparing, isPreparing in
             if wasPreparing && !isPreparing && !assistantClosed {
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             }
         }
         // MARK: - View Styles
