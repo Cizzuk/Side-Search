@@ -113,6 +113,11 @@ struct AssistantView: View {
             isKeyboardVisible = false
         }
         .onChange(of: scenePhase) { vm.scenePhaseUpdate(scenePhase) }
+        .onChange(of: vm.responseIsPreparing) { wasPreparing, isPreparing in
+            if wasPreparing && !isPreparing {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            }
+        }
         // MARK: - View Styles
         .background(
             AngularGradient(
