@@ -551,11 +551,12 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let userInput = inputText
         inputText = ""
 
-        runResponseTask {
-            await generate(prompt: userInput)
-            guard !isDismissed else { return }
-            responseIsPreparing = false
-            resumeRecognize()
+        runResponseTask { [weak self] in
+            guard let self else { return }
+            await self.generate(prompt: userInput)
+            guard !self.isDismissed else { return }
+            self.responseIsPreparing = false
+            self.resumeRecognize()
         }
     }
 }
