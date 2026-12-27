@@ -171,8 +171,6 @@ class ChatCompletionsAssistantService: BaseAssistantService {
             return
         }
 
-        var toolRound = 0
-
         while true {
             guard !Task.isCancelled, !isDismissed else { return }
 
@@ -190,12 +188,6 @@ class ChatCompletionsAssistantService: BaseAssistantService {
             }
 
             if !turn.toolCalls.isEmpty {
-                toolRound += 1
-                if toolRound > 8 {
-                    addMessage(AssistantMessage(from: .system, content: "Too many tool requests"))
-                    return
-                }
-
                 chatHistory.append(
                     ChatMessage(
                         role: "assistant",
