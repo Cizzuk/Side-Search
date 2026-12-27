@@ -143,6 +143,9 @@ struct AssistantView: View {
                     openURL: { url in vm.openURL(url) },
                     isThinking: vm.responseIsPreparing
                         && message.from == .assistantThinking
+                        && vm.chat.messages.last?.id == message.id,
+                    isGenerating: vm.responseIsPreparing
+                        && message.from == .assistant
                         && vm.chat.messages.last?.id == message.id
                 )
             }

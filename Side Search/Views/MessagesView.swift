@@ -13,6 +13,7 @@ struct MessagesView: View {
     var message: AssistantMessage
     var openURL: (URL) -> Void
     var isThinking: Bool = false
+    var isGenerating: Bool = false
 
     @Environment(\.accessibilityAssistiveAccessEnabled) private var isAssistiveAccessEnabled
     @Environment(\.accessibilityShowBorders) private var showBorders
@@ -67,9 +68,13 @@ struct MessagesView: View {
 
                 Spacer(minLength: 15)
 
-                if userSettings.disableMarkdownRendering {
-                    Text(message.content)
-                        .textSelection(.enabled)
+                if isGenerating || userSettings.disableMarkdownRendering {
+                    VStack(alignment: .leading, spacing: 30) {
+                        ForEach(Array(message.content.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
+                            Text(paragraph)
+                                .textSelection(.enabled)
+                        }
+                    }
                 } else {
                     StructuredText(markdown: message.content, syntaxExtensions: [.math])
                         .textual.textSelection(.enabled)
@@ -161,18 +166,28 @@ struct ThinkingMessageView: View {
                 if !content.isEmpty && (isExpanded || isThinking) {
                     Spacer(minLength: 15)
 
-                    Text(isExpanded ? content : content.replacingOccurrences(of: "\n", with: " "))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .truncationMode(.head)
-                        .lineLimit(isExpanded ? nil : 1)
-                        .contextMenu {
-                            Button(action: {
-                                UIPasteboard.general.string = content
-                            }) {
-                                Label("Copy", systemImage: "document.on.document")
+                    Group {
+                        if isExpanded {
+                            VStack(alignment: .leading, spacing: 20) {
+                                ForEach(Array(content.components(separatedBy: "\n\n").enumerated()), id: \.offset) { _, paragraph in
+                                    Text(paragraph)
+                                        .contextMenu {
+                                            Button(action: {
+                                                UIPasteboard.general.string = paragraph
+                                            }) {
+                                                Label("Copy", systemImage: "document.on.document")
+                                            }
+                                        }
+                                }
                             }
+                        } else {
+                            Text(content.replacingOccurrences(of: "\n", with: " "))
+                                .truncationMode(.head)
+                                .lineLimit(1)
                         }
+                    }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 }
             }
             .contentShape(Rectangle())
