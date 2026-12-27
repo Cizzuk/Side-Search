@@ -174,7 +174,10 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         var toolRound = 0
 
         while true {
+            guard !Task.isCancelled, !isDismissed else { return }
+
             let turn = await streamTurn(url: url)
+            guard !Task.isCancelled, !isDismissed else { return }
 
             if let httpErrorData = turn.httpErrorData {
                 addChatCompletionsErrorMessage(from: httpErrorData)
@@ -215,6 +218,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                             tool_call_id: toolCall.id
                         )
                     )
+                    guard !Task.isCancelled, !isDismissed else { return }
                 }
                 continue
             }
@@ -281,6 +285,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         do {
             (bytes, urlResponse) = try await Self.urlSession.bytes(for: request)
         } catch {
+            guard !Task.isCancelled, !isDismissed else { return result }
             result.streamError = error
             return result
         }
@@ -337,6 +342,7 @@ class ChatCompletionsAssistantService: BaseAssistantService {
                 )
             }
         } catch {
+            guard !Task.isCancelled, !isDismissed else { return result }
             result.streamError = error
         }
 
@@ -553,8 +559,9 @@ class ChatCompletionsAssistantService: BaseAssistantService {
         let userInput = inputText
         inputText = ""
 
-        Task {
+        runResponseTask {
             await generate(prompt: userInput)
+            guard !isDismissed else { return }
             responseIsPreparing = false
             resumeRecognize()
         }

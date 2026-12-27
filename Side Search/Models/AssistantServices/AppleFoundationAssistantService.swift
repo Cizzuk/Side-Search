@@ -93,6 +93,7 @@ class AppleFoundationAssistantService: BaseAssistantService {
             })
 
         for try await snapshot in stream {
+            try Task.checkCancellation()
             for entry in snapshot.transcriptEntries {
                 guard case .reasoning(let reasoning) = entry,
                     !existingReasoningIDs.contains(reasoning.id)
@@ -170,7 +171,7 @@ class AppleFoundationAssistantService: BaseAssistantService {
         addMessage(userMessage)
 
         // Generate response
-        Task { [weak self] in
+        runResponseTask { [weak self] in
             guard let self = self else { return }
 
             let message: AssistantMessage
@@ -184,6 +185,7 @@ class AppleFoundationAssistantService: BaseAssistantService {
             }
 
             await MainActor.run {
+                guard !self.isDismissed else { return }
                 if didFail, let lastMessage = self.chat.messages.last, lastMessage.from == .assistant {
                     self.addMessage(lastMessage)
                 }
@@ -204,6 +206,7 @@ private struct TimeTool: Tool {
     struct Arguments {}
 
     func call(arguments: Arguments) async throws -> String {
+        try Task.checkCancellation()
         await MainActor.run {
             onCall("Time")
         }
@@ -226,10 +229,13 @@ private struct SearXNGSearchTool: Tool {
     }
 
     func call(arguments: Arguments) async throws -> String {
+        try Task.checkCancellation()
         await MainActor.run {
             onCall("Search \(arguments.query)")
         }
-        return await SearXNGSupport.searchForTool(query: arguments.query)
+        let result = await SearXNGSupport.searchForTool(query: arguments.query)
+        try Task.checkCancellation()
+        return result
     }
 }
 
@@ -244,9 +250,12 @@ private struct FetchURLTool: Tool {
     }
 
     func call(arguments: Arguments) async throws -> String {
+        try Task.checkCancellation()
         await MainActor.run {
             onCall("Fetch \(arguments.url)")
         }
-        return await FetchToolSupport.fetchForTool(urlString: arguments.url, maxBytes: 8_000)
+        let result = await FetchToolSupport.fetchForTool(urlString: arguments.url, maxBytes: 8_000)
+        try Task.checkCancellation()
+        return result
     }
 }

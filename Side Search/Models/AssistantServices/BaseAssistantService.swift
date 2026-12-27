@@ -20,8 +20,8 @@ class BaseAssistantService: ObservableObject {
 
     // View State
     var lastScenePhase: ScenePhase = .active
-    private var isDismissed = false
-    private var forceSaveChatHistory: Bool? = nil
+    private(set) var isDismissed = false
+    private var responseTask: Task<Void, Never>?
 
     // Assistant State
     @Published var isEnded = false {
@@ -235,15 +235,13 @@ class BaseAssistantService: ObservableObject {
         guard !isDismissed else { return }
         isDismissed = true
 
+        cancelResponseTask()
         dismissView?()
         stopRecording()
-        if let keepChatHistory {
-            forceSaveChatHistory = keepChatHistory
-        }
-        if forceSaveChatHistory == false {
+        if keepChatHistory == false {
             try? ChatHistorySupport.delete(chat.id)
-        } else {
-            saveChatHistory()
+        } else if keepChatHistory ?? userSettings.chatHistoryEnabled, !chat.messages.isEmpty {
+            try? ChatHistorySupport.save(chat)
         }
         speechRecognizer = nil
         endResponseBackgroundTask()
@@ -259,6 +257,8 @@ class BaseAssistantService: ObservableObject {
     // MARK: - Message History Management
 
     final func addMessage(_ message: AssistantMessage, persist: Bool = true) {
+        guard !isDismissed else { return }
+
         // If id already exists, replace it, else append
         if let index = chat.messages.firstIndex(where: { $0.id == message.id }) {
             chat.messages[index] = message
@@ -288,11 +288,24 @@ class BaseAssistantService: ObservableObject {
     }
 
     final func saveChatHistory() {
-        guard forceSaveChatHistory ?? userSettings.chatHistoryEnabled,
+        guard !isDismissed,
+            userSettings.chatHistoryEnabled,
             !chat.messages.isEmpty
         else { return }
 
         try? ChatHistorySupport.save(chat)
+    }
+
+    final func runResponseTask(_ operation: @escaping () async -> Void) {
+        responseTask?.cancel()
+        responseTask = Task {
+            await operation()
+        }
+    }
+
+    private final func cancelResponseTask() {
+        responseTask?.cancel()
+        responseTask = nil
     }
 
     // MARK: - Speech Recognizer Actions

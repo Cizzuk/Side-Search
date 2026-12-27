@@ -38,6 +38,7 @@ class ClaudeAPIAssistantService: BaseAssistantService {
         let messageID = UUID()
         var content = ""
         for try await snapshot in stream {
+            try Task.checkCancellation()
             content = snapshot.content
             guard !content.isEmpty else { continue }
             addMessage(
@@ -92,7 +93,7 @@ class ClaudeAPIAssistantService: BaseAssistantService {
         addMessage(userMessage)
 
         // Generate response
-        Task { [weak self] in
+        runResponseTask { [weak self] in
             guard let self = self else { return }
 
             let message: AssistantMessage
@@ -106,6 +107,7 @@ class ClaudeAPIAssistantService: BaseAssistantService {
             }
 
             await MainActor.run {
+                guard !self.isDismissed else { return }
                 if didFail, let lastMessage = self.chat.messages.last, lastMessage.from == .assistant {
                     self.addMessage(lastMessage)
                 }

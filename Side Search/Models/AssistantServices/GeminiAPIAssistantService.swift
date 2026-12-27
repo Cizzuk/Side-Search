@@ -121,6 +121,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
         do {
             (bytes, urlResponse) = try await Self.urlSession.bytes(for: request)
         } catch {
+            guard !Task.isCancelled, !isDismissed else { return }
             addMessage(AssistantMessage(from: .system, content: error.localizedDescription))
             return
         }
@@ -193,6 +194,7 @@ class GeminiAPIAssistantService: BaseAssistantService {
                 }
             }
         } catch {
+            guard !Task.isCancelled, !isDismissed else { return }
             if !text.isEmpty {
                 addMessage(
                     AssistantMessage(
@@ -282,8 +284,9 @@ class GeminiAPIAssistantService: BaseAssistantService {
         let userInput = inputText
         inputText = ""
 
-        Task {
+        runResponseTask {
             await generate(prompt: userInput)
+            guard !isDismissed else { return }
             responseIsPreparing = false
             resumeRecognize()
         }

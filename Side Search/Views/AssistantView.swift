@@ -16,6 +16,7 @@ struct AssistantView: View {
     @Environment(\.dismiss) var dismiss
     @FocusState private var isInputFocused: Bool
     @State private var isKeyboardVisible = false
+    @State private var assistantClosed = false
 
     @StateObject private var vm: AssistantViewModel
 
@@ -34,6 +35,7 @@ struct AssistantView: View {
 
     func dismissView(keepChatHistory: Bool? = nil) {
         guard !isAssistiveAccessEnabled else { return }
+        assistantClosed = true
         vm.dismissAssistant(keepChatHistory: keepChatHistory)
         dismiss()
     }
@@ -95,12 +97,14 @@ struct AssistantView: View {
             if autoActivate { vm.activateAssistant() }
         }
         .onDisappear {
+            assistantClosed = true
             vm.dismissAssistant()
         }
         .onReceive(NotificationCenter.default.publisher(for: .assistantDidActivate)) { _ in
             vm.activateAssistant()
         }
         .onReceive(NotificationCenter.default.publisher(for: .shouldEndAssistant)) { _ in
+            assistantClosed = true
             vm.dismissAssistant()
         }
         .onReceive(vm.$shouldDismiss) { shouldDismiss in
@@ -114,7 +118,7 @@ struct AssistantView: View {
         }
         .onChange(of: scenePhase) { vm.scenePhaseUpdate(scenePhase) }
         .onChange(of: vm.responseIsPreparing) { wasPreparing, isPreparing in
-            if wasPreparing && !isPreparing {
+            if wasPreparing && !isPreparing && !assistantClosed {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             }
         }
