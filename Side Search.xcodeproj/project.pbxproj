@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		7AC40108302F4828009879C0 /* ClaudeForFoundationModels in Frameworks */ = {isa = PBXBuildFile; productRef = 7AC40107302F4828009879C0 /* ClaudeForFoundationModels */; };
 		BE26D5152F57B15F00E28B78 /* MergeCodablePackage in Frameworks */ = {isa = PBXBuildFile; productRef = BE26D5142F57B15F00E28B78 /* MergeCodablePackage */; };
 		BE4E0E2A2F35CBAC004383AB /* Textual in Frameworks */ = {isa = PBXBuildFile; productRef = BE4E0E292F35CBAC004383AB /* Textual */; };
 		BE5046DA2F5D8917002CDDB9 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE5046D92F5D8915002CDDB9 /* Constants.swift */; };
@@ -116,7 +115,6 @@
 				BE4E0E2A2F35CBAC004383AB /* Textual in Frameworks */,
 				BE810EE12F388F4300B0B211 /* TemporaryScreenCurtain in Frameworks */,
 				BE26D5152F57B15F00E28B78 /* MergeCodablePackage in Frameworks */,
-				7AC40108302F4828009879C0 /* ClaudeForFoundationModels in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -202,7 +200,6 @@
 				BE4E0E292F35CBAC004383AB /* Textual */,
 				BE810EE02F388F4300B0B211 /* TemporaryScreenCurtain */,
 				BE26D5142F57B15F00E28B78 /* MergeCodablePackage */,
-				7AC40107302F4828009879C0 /* ClaudeForFoundationModels */,
 			);
 			productName = "Side Search";
 			productReference = BEB06C4A2EFBA9AE0026CC6E /* Side Search.app */;
@@ -240,7 +237,6 @@
 				BE4E0E282F35CBAC004383AB /* XCRemoteSwiftPackageReference "textual" */,
 				BE810EDF2F388F4300B0B211 /* XCRemoteSwiftPackageReference "swiftui-temporary-screen-curtain" */,
 				BE26D5132F57B15F00E28B78 /* XCRemoteSwiftPackageReference "swift-merge-codable" */,
-				7AC40106302F4828009879C0 /* XCRemoteSwiftPackageReference "ClaudeForFoundationModels" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BEB06C4B2EFBA9AE0026CC6E /* Products */;
@@ -608,14 +604,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		7AC40106302F4828009879C0 /* XCRemoteSwiftPackageReference "ClaudeForFoundationModels" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/anthropics/ClaudeForFoundationModels.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.4;
-			};
-		};
 		BE26D5132F57B15F00E28B78 /* XCRemoteSwiftPackageReference "swift-merge-codable" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Cizzuk/swift-merge-codable";
@@ -643,11 +631,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		7AC40107302F4828009879C0 /* ClaudeForFoundationModels */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7AC40106302F4828009879C0 /* XCRemoteSwiftPackageReference "ClaudeForFoundationModels" */;
-			productName = ClaudeForFoundationModels;
-		};
 		BE26D5142F57B15F00E28B78 /* MergeCodablePackage */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BE26D5132F57B15F00E28B78 /* XCRemoteSwiftPackageReference "swift-merge-codable" */;

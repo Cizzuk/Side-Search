@@ -25,10 +25,6 @@
 
 Apple Intelligenceに対応しているデバイスでプライバシー重視のモデルと、会話をしたりWeb検索を頼むことができます。
 
-#### Claude API
-
-ご自身のAPIキーを使用して、ClaudeにWeb検索を頼んだり、質問をすることができます。
-
 #### Google Gemini API
 
 ご自身のAPIキーを使用して、Geminiと会話をしたり、Web検索を頼むことができます。
