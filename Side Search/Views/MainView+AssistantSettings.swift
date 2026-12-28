@@ -124,20 +124,22 @@ extension MainView {
                     .tint(.dropblue)
             }
 
-            Section {
-                Button(action: { showClearInAppBrowserDataAlert = true }) {
-                    Label("Clear In-App Browser Data", systemImage: "xmark.circle")
-                }
-                .confirmationDialog(
-                    "Clear In-App Browser Data",
-                    isPresented: $showClearInAppBrowserDataAlert
-                ) {
-                    Button("Cancel", role: .cancel) {}
-                    Button("Clear", role: .destructive) {
-                        SFSafariViewController.DataStore.default.clearWebsiteData()
+            if !ProcessInfo().isiOSAppOnMac {
+                Section {
+                    Button(action: { showClearInAppBrowserDataAlert = true }) {
+                        Label("Clear In-App Browser Data", systemImage: "xmark.circle")
                     }
-                } message: {
-                    Text("This will clear all in-app browser data, including cookies and cache.")
+                    .confirmationDialog(
+                        "Clear In-App Browser Data",
+                        isPresented: $showClearInAppBrowserDataAlert
+                    ) {
+                        Button("Cancel", role: .cancel) {}
+                        Button("Clear", role: .destructive) {
+                            SFSafariViewController.DataStore.default.clearWebsiteData()
+                        }
+                    } message: {
+                        Text("This will clear all in-app browser data, including cookies and cache.")
+                    }
                 }
             }
         }
