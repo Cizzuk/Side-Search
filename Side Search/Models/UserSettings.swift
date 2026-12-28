@@ -151,6 +151,10 @@ final class UserSettings: ObservableObject {
     }
 
     @Published var openURLsIn: URLOpeningOption = {
+        if ProcessInfo().isiOSAppOnMac {
+            return .defaultApp
+        }
+
         if let rawValue = UserDefaults.standard.string(forKey: Keys.openURLsIn),
             let option = URLOpeningOption(rawValue: rawValue)
         {

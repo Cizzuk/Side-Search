@@ -77,17 +77,19 @@ extension MainView {
             }
 
             // URL Settings
-            Section {
-                Picker("Open URLs in", selection: $userSettings.openURLsIn) {
-                    ForEach(UserSettings.URLOpeningOption.allCases, id: \.self) { option in
-                        Text(option.displayName).tag(option)
+            if !ProcessInfo().isiOSAppOnMac {
+                Section {
+                    Picker("Open URLs in", selection: $userSettings.openURLsIn) {
+                        ForEach(UserSettings.URLOpeningOption.allCases, id: \.self) { option in
+                            Text(option.displayName).tag(option)
+                        }
                     }
+                } header: {
+                    Text("URL Settings")
+                } footer: {
+                    Text("If you select Default App, the app associated with the URL or your default browser will open.")
+                        .padding(.bottom, 10)
                 }
-            } header: {
-                Text("URL Settings")
-            } footer: {
-                Text("If you select Default App, the app associated with the URL or your default browser will open.")
-                    .padding(.bottom, 10)
             }
 
             // Background Settings

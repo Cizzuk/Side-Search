@@ -64,6 +64,7 @@ struct ChatHistoryView: View {
                         Label("Delete", systemImage: "minus.circle")
                     }
                     .tint(.red)
+                    .keyboardShortcut(.delete, modifiers: [.command, .shift])
                     .confirmationDialog(
                         "Delete Chat History",
                         isPresented: $showDeleteHistoryAlert

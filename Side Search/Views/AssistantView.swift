@@ -286,6 +286,7 @@ struct AssistantView: View {
                             systemImage: vm.isRecognizing ? "microphone.fill" : "microphone")
                     }
                     .tint(vm.isRecording ? .orange : .primary)
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
 
                     Button(role: .confirm) {
                         vm.confirmInput()
