@@ -16,6 +16,7 @@ struct AssistantView: View {
     @Environment(\.dismiss) var dismiss
     @FocusState private var isInputFocused: Bool
     @State private var isKeyboardVisible = false
+    @State private var assistantClosed = false
 
     @StateObject private var vm: AssistantViewModel
 
@@ -32,9 +33,10 @@ struct AssistantView: View {
         self.useNavigationBackButton = useNavigationBackButton
     }
 
-    func dismissView() {
+    func dismissView(keepChatHistory: Bool? = nil) {
         guard !isAssistiveAccessEnabled else { return }
-        vm.dismissAssistant()
+        assistantClosed = true
+        vm.dismissAssistant(keepChatHistory: keepChatHistory)
         dismiss()
     }
 
@@ -46,6 +48,12 @@ struct AssistantView: View {
                     .padding(.horizontal, 25)
                     .padding(.top, 10)
                     .padding(.bottom, 0)
+            }
+            .defaultScrollAnchor(.bottom, for: .initialOffset)
+            .onAppear {
+                Task { @MainActor in
+                    proxy.scrollTo("scrollAnchor", anchor: .bottom)
+                }
             }
             .onChange(of: vm.inputText) {
                 if vm.isRecording {
@@ -89,12 +97,14 @@ struct AssistantView: View {
             if autoActivate { vm.activateAssistant() }
         }
         .onDisappear {
+            assistantClosed = true
             vm.dismissAssistant()
         }
         .onReceive(NotificationCenter.default.publisher(for: .assistantDidActivate)) { _ in
             vm.activateAssistant()
         }
         .onReceive(NotificationCenter.default.publisher(for: .shouldEndAssistant)) { _ in
+            assistantClosed = true
             vm.dismissAssistant()
         }
         .onReceive(vm.$shouldDismiss) { shouldDismiss in
@@ -107,6 +117,11 @@ struct AssistantView: View {
             isKeyboardVisible = false
         }
         .onChange(of: scenePhase) { vm.scenePhaseUpdate(scenePhase) }
+        .onChange(of: vm.responseIsPreparing) { wasPreparing, isPreparing in
+            if wasPreparing && !isPreparing && !assistantClosed {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            }
+        }
         // MARK: - View Styles
         .background(
             AngularGradient(
@@ -135,10 +150,19 @@ struct AssistantView: View {
                 MessagesView(
                     message: message,
                     openURL: { url in vm.openURL(url) },
+                    isThinking: vm.responseIsPreparing
+                        && message.from == .assistantThinking
+                        && vm.chat.messages.last?.id == message.id,
+                    isGenerating: vm.responseIsPreparing
+                        && message.from == .assistant
+                        && vm.chat.messages.last?.id == message.id
                 )
             }
 
-            if vm.responseIsPreparing {
+            if vm.responseIsPreparing
+                && vm.chat.messages.last?.from != .assistant
+                && vm.chat.messages.last?.from != .assistantThinking
+            {
                 HStack {
                     ProgressView()
                         .progressViewStyle(CircularProgressViewStyle())
@@ -235,10 +259,21 @@ struct AssistantView: View {
         if !isAssistiveAccessEnabled {
             ToolbarItem(placement: .cancellationAction) {
                 if !useNavigationBackButton {
-                    Button(role: .close) {
-                        dismissView()
+                    Menu {
+                        Button {
+                            dismissView(keepChatHistory: true)
+                        } label: {
+                            Label("Keep Chat History", systemImage: "clock")
+                        }
+                        Button(role: .destructive) {
+                            dismissView(keepChatHistory: false)
+                        } label: {
+                            Label("Don't Keep Chat History", systemImage: "trash")
+                        }
                     } label: {
                         Label("End Assistant", systemImage: "xmark")
+                    } primaryAction: {
+                        dismissView()
                     }
                 }
             }
@@ -251,6 +286,7 @@ struct AssistantView: View {
                             systemImage: vm.isRecognizing ? "microphone.fill" : "microphone")
                     }
                     .tint(vm.isRecording ? .orange : .primary)
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
 
                     Button(role: .confirm) {
                         vm.confirmInput()

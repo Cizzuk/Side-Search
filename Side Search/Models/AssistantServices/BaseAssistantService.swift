@@ -20,12 +20,15 @@ class BaseAssistantService: ObservableObject {
 
     // View State
     var lastScenePhase: ScenePhase = .active
-    private var isDismissed = false
+    private(set) var isDismissed = false
+    private var responseTask: Task<Void, Never>?
 
     // Assistant State
     @Published var isEnded = false {
         didSet { if isEnded { stopRecording() } }
     }
+
+    private var responseBackgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     @Published var isRecording = false {
         didSet {
@@ -43,7 +46,11 @@ class BaseAssistantService: ObservableObject {
     }
 
     @Published var responseIsPreparing = false {
-        didSet { updateLiveActivityStatus() }
+        didSet {
+            updateLiveActivityStatus()
+            updateResponseBackgroundTask()
+            updateIdleTimerDisabled()
+        }
     }
 
     @Published var micLevel: Float = 0.0
@@ -131,7 +138,7 @@ class BaseAssistantService: ObservableObject {
         case .background:
             // Background support check
             Task {
-                if await isBackgroundAvailable() && isRecording {
+                if await isBackgroundAvailable() && (isRecording || responseIsPreparing) {
                     let _ = await UserNotificationSupport.requestAuthorization()
                 } else {
                     stopRecording()
@@ -224,25 +231,34 @@ class BaseAssistantService: ObservableObject {
         }
     }
 
-    final func dismissAssistant() {
+    final func dismissAssistant(keepChatHistory: Bool? = nil) {
         guard !isDismissed else { return }
         isDismissed = true
 
+        cancelResponseTask()
         dismissView?()
         stopRecording()
-        saveChatHistory()
+        if keepChatHistory == false {
+            try? ChatHistorySupport.delete(chat.id)
+        } else if keepChatHistory ?? userSettings.chatHistoryEnabled, !chat.messages.isEmpty {
+            try? ChatHistorySupport.save(chat)
+        }
         speechRecognizer = nil
+        endResponseBackgroundTask()
 
         UIApplication.shared.isIdleTimerDisabled = false
         ActivateIntent.setShouldBackground(false)
         AssistantActivityManager.endAll()
         appFlags.isAssistantActive = false
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        NotificationCenter.default.post(name: .assistantDidEnd, object: nil)
     }
 
     // MARK: - Message History Management
 
-    final func addMessage(_ message: AssistantMessage) {
+    final func addMessage(_ message: AssistantMessage, persist: Bool = true) {
+        guard !isDismissed else { return }
+
         // If id already exists, replace it, else append
         if let index = chat.messages.firstIndex(where: { $0.id == message.id }) {
             chat.messages[index] = message
@@ -253,10 +269,16 @@ class BaseAssistantService: ObservableObject {
         // Set last message date as chat date
         chat.date = Date()
 
+        guard persist else { return }
+
         saveChatHistory()
 
         // Send user notification
-        if message.from != .user && lastScenePhase != .active {
+        if message.from != .user,
+            message.from != .assistantThinking,
+            message.from != .assistantToolCall,
+            lastScenePhase != .active
+        {
             Task {
                 if await UserNotificationSupport.requestAuthorization() {
                     await UserNotificationSupport.sendAssistantMessage(message: message)
@@ -266,11 +288,24 @@ class BaseAssistantService: ObservableObject {
     }
 
     final func saveChatHistory() {
-        guard userSettings.chatHistoryEnabled,
+        guard !isDismissed,
+            userSettings.chatHistoryEnabled,
             !chat.messages.isEmpty
         else { return }
 
         try? ChatHistorySupport.save(chat)
+    }
+
+    final func runResponseTask(_ operation: @escaping () async -> Void) {
+        responseTask?.cancel()
+        responseTask = Task {
+            await operation()
+        }
+    }
+
+    private final func cancelResponseTask() {
+        responseTask?.cancel()
+        responseTask = nil
     }
 
     // MARK: - Speech Recognizer Actions
@@ -285,7 +320,7 @@ class BaseAssistantService: ObservableObject {
     }
 
     final func pauseRecognize() {
-        speechRecognizer?.stopRecognize()
+        speechRecognizer?.pauseRecognize()
     }
 
     final func resumeRecognize() {
@@ -328,9 +363,12 @@ class BaseAssistantService: ObservableObject {
     final func checkAvailability(shouldShowError: Bool = true) -> Bool {
         if isEnded { return false }
 
-        if !chat.assistantType.DescriptionProviderType.isAvailable() {
+        if let unavailableReason = chat.assistantType.DescriptionProviderType.isAvailable() {
             if shouldShowError {
-                onError?("This assistant is not available.")
+                let message = String(localized: unavailableReason)
+                if chat.messages.last?.from != .system || chat.messages.last?.content != message {
+                    addMessage(AssistantMessage(from: .system, content: message))
+                }
             }
             return false
         }
@@ -338,8 +376,29 @@ class BaseAssistantService: ObservableObject {
         return true
     }
 
+    private final func updateResponseBackgroundTask() {
+        if responseIsPreparing {
+            guard responseBackgroundTask == .invalid else { return }
+            responseBackgroundTask = UIApplication.shared.beginBackgroundTask(
+                withName: "WaitingForAssistantResponse"
+            ) { [weak self] in
+                self?.endResponseBackgroundTask()
+            }
+        } else {
+            endResponseBackgroundTask()
+        }
+    }
+
+    private final func endResponseBackgroundTask() {
+        guard responseBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(responseBackgroundTask)
+        responseBackgroundTask = .invalid
+    }
+
     private final func updateIdleTimerDisabled() {
-        if isRecognizing {
+        if isDismissed {
+            UIApplication.shared.isIdleTimerDisabled = false
+        } else if isRecognizing || responseIsPreparing {
             UIApplication.shared.isIdleTimerDisabled = true
         } else {
             UIApplication.shared.isIdleTimerDisabled = false

@@ -18,5 +18,6 @@ protocol AssistantDescriptionProvider {
     static var backgroundSupports: Bool { get }
 
     // Availability Check
-    static func isAvailable() -> Bool
+    // Availability Check
+    static func isAvailable() -> LocalizedStringResource?
 }

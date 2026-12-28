@@ -16,6 +16,8 @@ struct AppleFoundationAssistantModel: AssistantModel, MergeCodable {
     var customInstructions: String = ""
     var modelType: ModelType = .default
     var reasoningLevel: ReasoningLevel = .default
+    var searXNGSearch: Bool = false
+    var urlFetch: Bool = false
 
     static func load() -> Self {
         guard let rawData = UserDefaults.standard.data(forKey: Self.userDefaultsKey) else { return Self() }

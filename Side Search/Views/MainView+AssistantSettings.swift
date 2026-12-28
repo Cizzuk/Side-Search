@@ -14,6 +14,34 @@ extension MainView {
     @ViewBuilder
     func AssistantSettings() -> some View {
         List {
+            // MARK: - Assistant Description
+            Section {
+                let assistant = userSettings.currentAssistant
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top) {
+                        Text(assistant.displayName)
+                            .font(.title3)
+                            .bold()
+
+                        Spacer()
+
+                        assistant.DescriptionProviderType.assistantImage
+                            .font(.title3)
+                            .foregroundStyle(assistant.DescriptionProviderType.assistantShapeStyle)
+                    }
+
+                    Text(assistant.DescriptionProviderType.assistantDescription)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            } footer: {
+                if let unavailableReason = userSettings.currentAssistant.DescriptionProviderType.isAvailable() {
+                    Text(unavailableReason)
+                        .padding(.bottom, 10)
+                }
+            }
+
             // MARK: Assistant Settings
             AnyView(userSettings.currentAssistant.makeSettingsView())
 
@@ -49,17 +77,19 @@ extension MainView {
             }
 
             // URL Settings
-            Section {
-                Picker("Open URLs in", selection: $userSettings.openURLsIn) {
-                    ForEach(UserSettings.URLOpeningOption.allCases, id: \.self) { option in
-                        Text(option.displayName).tag(option)
+            if !ProcessInfo().isiOSAppOnMac {
+                Section {
+                    Picker("Open URLs in", selection: $userSettings.openURLsIn) {
+                        ForEach(UserSettings.URLOpeningOption.allCases, id: \.self) { option in
+                            Text(option.displayName).tag(option)
+                        }
                     }
+                } header: {
+                    Text("URL Settings")
+                } footer: {
+                    Text("If you select Default App, the app associated with the URL or your default browser will open.")
+                        .padding(.bottom, 10)
                 }
-            } header: {
-                Text("URL Settings")
-            } footer: {
-                Text("If you select Default App, the app associated with the URL or your default browser will open.")
-                    .padding(.bottom, 10)
             }
 
             // Background Settings
@@ -94,20 +124,22 @@ extension MainView {
                     .tint(.dropblue)
             }
 
-            Section {
-                Button(action: { showClearInAppBrowserDataAlert = true }) {
-                    Label("Clear In-App Browser Data", systemImage: "xmark.circle")
-                }
-                .confirmationDialog(
-                    "Clear In-App Browser Data",
-                    isPresented: $showClearInAppBrowserDataAlert
-                ) {
-                    Button("Cancel", role: .cancel) {}
-                    Button("Clear", role: .destructive) {
-                        SFSafariViewController.DataStore.default.clearWebsiteData()
+            if !ProcessInfo().isiOSAppOnMac {
+                Section {
+                    Button(action: { showClearInAppBrowserDataAlert = true }) {
+                        Label("Clear In-App Browser Data", systemImage: "xmark.circle")
                     }
-                } message: {
-                    Text("This will clear all in-app browser data, including cookies and cache.")
+                    .confirmationDialog(
+                        "Clear In-App Browser Data",
+                        isPresented: $showClearInAppBrowserDataAlert
+                    ) {
+                        Button("Cancel", role: .cancel) {}
+                        Button("Clear", role: .destructive) {
+                            SFSafariViewController.DataStore.default.clearWebsiteData()
+                        }
+                    } message: {
+                        Text("This will clear all in-app browser data, including cookies and cache.")
+                    }
                 }
             }
         }
@@ -117,13 +149,29 @@ extension MainView {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
-                Button(action: { vm.activateAssistant() }) {
+                Button(action: {
+                    if let unavailableReason = userSettings.currentAssistant.DescriptionProviderType.isAvailable() {
+                        assistantUnavailableReason = unavailableReason
+                        showAssistantUnavailableAlert = true
+                        UINotificationFeedbackGenerator().notificationOccurred(.error)
+                    } else {
+                        vm.activateAssistant()
+                    }
+                }) {
                     Label("Start Assistant", image: "Sidefish")
                         .foregroundStyle(.white)
                 }
                 .tint(.dropblue)
                 .buttonStyle(.glassProminent)
                 .matchedTransitionSource(id: id_activateAssistantButton, in: ns_assistantView)
+                .confirmationDialog(
+                    "Unavailable",
+                    isPresented: $showAssistantUnavailableAlert
+                ) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text(assistantUnavailableReason)
+                }
             }
         }
     }

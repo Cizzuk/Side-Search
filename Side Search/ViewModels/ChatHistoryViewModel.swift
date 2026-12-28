@@ -18,6 +18,29 @@ class ChatHistoryViewModel: ObservableObject {
         didSet { updateSearch() }
     }
 
+    var observers: [NSObjectProtocol] = []
+
+    init() {
+        observers.append(
+            NotificationCenter.default.addObserver(
+                forName: .assistantDidEnd,
+                object: nil,
+                queue: .main
+            ) {
+                [weak self] _ in
+                self?.loadChats()
+            }
+        )
+
+        loadChats()
+    }
+
+    deinit {
+        for observer in observers {
+            NotificationCenter.default.removeObserver(observer)
+        }
+    }
+
     func loadChats() {
         chats = ChatHistorySupport.loadChats()
         updateSearch()
@@ -28,8 +51,18 @@ class ChatHistoryViewModel: ObservableObject {
         loadChats()
     }
 
-    func clearAll() {
-        try? ChatHistorySupport.clearAll()
+    func deleteAll() {
+        try? ChatHistorySupport.deleteAll()
+        loadChats()
+    }
+
+    func deleteOlderThan(days: Int) {
+        guard let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: Date()) else { return }
+        deleteBefore(cutoff)
+    }
+
+    private func deleteBefore(_ date: Date) {
+        try? ChatHistorySupport.deleteBefore(date)
         loadChats()
     }
 

@@ -52,7 +52,7 @@ struct GeminiAPIAssistantSettingsView: View {
                 VStack(alignment: .leading) {
                     Text("Please check the available models and features for your plan.")
                     Spacer()
-                    Link("Check pricing and available models...", destination: URL(string: "https://ai.google.dev/gemini-api/docs/pricing")!)
+                    Link("Check pricing and available models...", destination: URL(string: "https://aistudio.google.com/docs/pricing")!)
                         .font(.footnote)
                     Spacer()
                     Link("Check your rate limits...", destination: URL(string: "https://aistudio.google.com/usage?timeRange=last-7-days&tab=rate-limit")!)

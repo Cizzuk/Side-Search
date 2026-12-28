@@ -18,6 +18,8 @@ struct MainView: View {
     @StateObject var userSettings = UserSettings.shared
 
     @State var showClearInAppBrowserDataAlert = false
+    @State var showAssistantUnavailableAlert = false
+    @State var assistantUnavailableReason: LocalizedStringResource = ""
 
     @Namespace var ns_assistantView
     let id_activateAssistantButton = "activateAssistantButton"
@@ -25,31 +27,36 @@ struct MainView: View {
     @ViewBuilder
     func AssistantListRow(type: AssistantType) -> some View {
         let isSelected = userSettings.currentAssistant == type
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
+        let isFocusedAndRegular = horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings
+        HStack(alignment: .center) {
+            Label {
                 Text(type.displayName)
-                    .font(.title3)
                     .bold(isSelected)
-
-                Spacer()
-
-                if horizontalSizeClass == .regular && isSelected && vm.path == .assistantSettings {
+                    .padding(.vertical, 10)
+            } icon: {
+                if isFocusedAndRegular {
                     type.DescriptionProviderType.assistantImage
-                        .font(.title3)
                 } else {
                     type.DescriptionProviderType.assistantImage
-                        .font(.title3)
                         .foregroundStyle(type.DescriptionProviderType.assistantShapeStyle)
                 }
             }
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .accessibilityHint(type.DescriptionProviderType.assistantDescription)
 
-            Text(type.DescriptionProviderType.assistantDescription)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+            Spacer()
+
+            if isSelected {
+                if isFocusedAndRegular {
+                    Image(systemName: "checkmark")
+                        .bold()
+                } else {
+                    Image(systemName: "checkmark")
+                        .bold()
+                        .foregroundStyle(Color.accent)
+                }
+            }
         }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityHint(type.DescriptionProviderType.assistantDescription)
     }
 
     var body: some View {
@@ -61,6 +68,9 @@ struct MainView: View {
                     }
                     NavigationLink(value: MainViewModel.Route.help) {
                         Label("Help", systemImage: "questionmark.circle")
+                    }
+                    if !DeclaredAgeRangeSupport.isAdult {
+                        DeclaredAgeRangeSupport.DeclaredAgeRangeRecheckButton()
                     }
                 }
 
@@ -77,7 +87,6 @@ struct MainView: View {
                             } label: {
                                 AssistantListRow(type: type)
                             }
-                            .disabled(!type.DescriptionProviderType.isAvailable())
                         }
                     }
                 }
@@ -131,7 +140,7 @@ struct MainView: View {
                     .ignoresSafeArea()
             }
         }
-        // MARK: - Temporary Screen Curtain
+        .requestDeclaredAgeRangeIfNeeded()
         .temporaryScreenCurtain(isPresented: $vm.showTmpCurtain)
     }
 }

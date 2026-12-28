@@ -11,11 +11,14 @@ import Speech
 
 final class UserSettings: ObservableObject {
     static let shared = UserSettings()
+    static var firstLaunch = false
+
     private init() {}
 
     private enum Keys {
         static let currentAssistant = "currentAssistant"
         static let chatHistoryEnabled = "chatHistoryEnabled"
+        static let searXNGAddress = "searXNGAddress"
         static let openChatHistoryWhenAppIsLaunched = "openChatHistoryWhenAppIsLaunched"
         static let speechLocale = "speechLocale"
         static let manuallyConfirmSpeech = "manuallyConfirmSpeech"
@@ -34,6 +37,8 @@ final class UserSettings: ObservableObject {
         {
             return storedAssistant
         }
+        UserDefaults.standard.set(AssistantType.default.rawValue, forKey: Keys.currentAssistant)
+        firstLaunch = true
         return .default
     }()
     {
@@ -45,6 +50,12 @@ final class UserSettings: ObservableObject {
     @Published var chatHistoryEnabled: Bool = UserDefaults.standard.bool(forKey: Keys.chatHistoryEnabled) {
         didSet {
             UserDefaults.standard.set(chatHistoryEnabled, forKey: Keys.chatHistoryEnabled)
+        }
+    }
+
+    @Published var searXNGAddress: String = UserDefaults.standard.string(forKey: Keys.searXNGAddress) ?? "" {
+        didSet {
+            UserDefaults.standard.set(searXNGAddress, forKey: Keys.searXNGAddress)
         }
     }
 
@@ -140,6 +151,10 @@ final class UserSettings: ObservableObject {
     }
 
     @Published var openURLsIn: URLOpeningOption = {
+        if ProcessInfo().isiOSAppOnMac {
+            return .defaultApp
+        }
+
         if let rawValue = UserDefaults.standard.string(forKey: Keys.openURLsIn),
             let option = URLOpeningOption(rawValue: rawValue)
         {
