@@ -8,6 +8,44 @@
 import Foundation
 
 final class SettingsMigration {
+    static func migrateClaudeAPI() {
+        let claudeSettingsKey = "claudeAssistantSettings"
+        let claudeAPIKeychainKey = "claudeAPIKey"
+
+        guard let apiKey = KeychainSupport.load(key: claudeAPIKeychainKey),
+            !apiKey.isEmpty
+        else { return }
+
+        defer {
+            UserDefaults.standard.removeObject(forKey: claudeSettingsKey)
+            KeychainSupport.delete(key: claudeAPIKeychainKey)
+        }
+
+        let existingSettings = ChatCompletionsAssistantModel.load()
+        if !existingSettings.endpoint.isEmpty
+            || !existingSettings.model.isEmpty
+            || ChatCompletionsAssistantModel.existsBearerToken()
+        {
+            return
+        }
+
+        var migratedSettings = ChatCompletionsAssistantModel()
+        migratedSettings.endpoint = "https://api.anthropic.com/v1"
+
+        if let data = UserDefaults.standard.data(forKey: claudeSettingsKey),
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let modelID = json["modelType"] as? String,
+            !modelID.isEmpty
+        {
+            migratedSettings.model = modelID
+        } else {
+            migratedSettings.model = "claude-opus-5-6"
+        }
+
+        migratedSettings.save()
+        ChatCompletionsAssistantModel.saveBearerToken(apiKey)
+    }
+
     static func migrateChatHistory() {
         let legacyUserDefaultsKey = "ChatHistory"
 

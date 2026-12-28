@@ -20,6 +20,7 @@ final class AppFlags: ObservableObject {
 struct SideSearch: App {
     init() {
         SettingsMigration.migrateChatHistory()
+        SettingsMigration.migrateClaudeAPI()
         _ = StorefrontHelper.shared  // init
     }
 
